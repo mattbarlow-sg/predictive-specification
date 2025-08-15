@@ -1,0 +1,485 @@
+version: "0.4"
+plan_id: "ml-pipeline-project"
+plan_name: "Machine Learning Pipeline with Complex Artifacts"
+design_output: "docs/design/ml-pipeline-design.md"
+global_bpmn: "docs/bpmn/ml-pipeline-flow.json"
+
+context:
+  business_goal: "Build end-to-end ML pipeline for predictive analytics"
+  non_functional_requirements:
+    - "Process 1TB daily data"
+    - "Model retraining every 6 hours"
+    - "99% prediction accuracy"
+    - "Sub-100ms inference time"
+
+architecture:
+  overview: "Distributed ML pipeline using Apache Spark, MLflow, and Kubernetes"
+  adrs:
+    - "docs/adr/ADR-ML-001-spark-selection.md"
+    - "docs/adr/ADR-ML-002-mlflow-tracking.md"
+    - "docs/adr/ADR-ML-003-feature-store.md"
+  constraints:
+    - "Must integrate with existing data warehouse"
+    - "Support multiple ML frameworks"
+    - "Real-time and batch processing"
+    - "Model versioning required"
+
+tooling:
+  primary_language: "Python"
+  secondary_languages: ["Scala", "SQL", "YAML", "Shell"]
+  frameworks: ["PySpark", "TensorFlow", "PyTorch", "Scikit-learn", "MLflow", "Airflow", "FastAPI"]
+  coding_standards:
+    lint: "pylint, black"
+    formatting: "black with 100 char line length"
+    testing: "pytest with 90% coverage"
+
+entry_node: "data-ingestion"
+
+nodes:
+  - id: "data-ingestion"
+    status: "Ready"
+    materialization: 0.95
+    description: "Multi-source data ingestion pipeline"
+    detailed_description: |
+      Build robust data ingestion system supporting multiple data sources including
+      S3, Kafka streams, APIs, and databases with schema validation and error handling.
+    subtasks:
+      - description: "Setup Kafka consumers for streaming data"
+        completed: false
+      - description: "Implement S3 batch ingestion"
+        completed: false
+      - description: "Create API data collectors"
+        completed: false
+      - description: "Add schema validation layer"
+        completed: false
+      - description: "Implement dead letter queue for failures"
+        completed: false
+    outputs: [
+      "pipelines/ingestion/kafka_consumer.py",
+      "pipelines/ingestion/s3_loader.py",
+      "pipelines/ingestion/api_collector.py",
+      "schemas/data_schemas.json"
+    ]
+    acceptance_criteria:
+      - "All data sources connected"
+      - "Schema validation passing"
+      - "Error handling robust"
+      - "Monitoring metrics exposed"
+    definition_of_done: "Ingestion pipeline processing 100GB/hour"
+    required_knowledge:
+      - "Apache Kafka"
+      - "AWS S3"
+      - "Data validation patterns"
+    artifacts:
+      bpmn: "docs/bpmn/ingestion-flow.json"
+      spec: "docs/specs/ingestion-pipeline.yaml"
+      tests: "tests/ingestion/**/*.py"
+      properties: "docs/properties/ingestion-invariants.json"
+      schemas: "schemas/ingestion/*.avsc"
+      configs: "configs/ingestion/*.yaml"
+      documentation: "docs/ingestion-guide.md"
+    downstream: ["data-validation", "feature-engineering"]
+
+  - id: "data-validation"
+    status: "Blocked"
+    materialization: 0.85
+    description: "Data quality and validation framework"
+    detailed_description: |
+      Implement comprehensive data quality checks using Great Expectations,
+      including statistical tests, anomaly detection, and data drift monitoring.
+    subtasks:
+      - description: "Setup Great Expectations suite"
+        completed: false
+      - description: "Define data quality rules"
+        completed: false
+      - description: "Implement anomaly detection"
+        completed: false
+      - description: "Create drift detection system"
+        completed: false
+      - description: "Build quality reporting dashboard"
+        completed: false
+    outputs: [
+      "validation/expectations/",
+      "validation/reports/",
+      "dashboards/data_quality.html"
+    ]
+    acceptance_criteria:
+      - "All critical validations defined"
+      - "Anomalies detected accurately"
+      - "Drift alerts functional"
+      - "Reports generated automatically"
+    definition_of_done: "Validation catching 99% of data issues"
+    artifacts:
+      spec: "docs/specs/validation-rules.yaml"
+      tests: "tests/validation/**/*.py"
+      properties: "docs/properties/data-quality.json"
+      reports: "reports/validation/*.html"
+      metrics: "metrics/validation/*.json"
+      notebooks: "notebooks/validation-analysis.ipynb"
+    downstream: ["feature-engineering", "data-monitoring"]
+
+  - id: "feature-engineering"
+    status: "Blocked"
+    materialization: 0.8
+    description: "Feature store and engineering pipeline"
+    detailed_description: |
+      Build feature engineering pipeline with feature store using Feast,
+      supporting both batch and real-time feature computation with versioning.
+    subtasks:
+      - description: "Design feature store schema"
+        completed: false
+      - description: "Implement batch feature pipelines"
+        completed: false
+      - description: "Create real-time feature serving"
+        completed: false
+      - description: "Add feature versioning"
+        completed: false
+      - description: "Build feature monitoring"
+        completed: false
+    outputs: [
+      "features/definitions/",
+      "features/transformers/",
+      "features/store/feast_config.yaml"
+    ]
+    acceptance_criteria:
+      - "Feature store operational"
+      - "Real-time features < 50ms latency"
+      - "Feature versioning working"
+      - "All transformations tested"
+    definition_of_done: "Feature store serving 1000+ features"
+    required_knowledge:
+      - "Feature engineering best practices"
+      - "Feast framework"
+      - "Spark transformations"
+    artifacts:
+      bpmn: "docs/bpmn/feature-flow.json"
+      spec: "docs/specs/feature-definitions.yaml"
+      tests: "tests/features/**/*.py"
+      properties: "docs/properties/feature-invariants.json"
+      schemas: "schemas/features/*.json"
+      transformers: "features/transformers/*.py"
+      configs: "configs/feast/*.yaml"
+      notebooks: "notebooks/feature-exploration.ipynb"
+      documentation: "docs/feature-catalog.md"
+    downstream: ["model-training", "model-serving"]
+
+  - id: "model-training"
+    status: "Blocked"
+    materialization: 0.75
+    description: "Distributed model training pipeline"
+    detailed_description: |
+      Implement distributed training pipeline supporting multiple ML frameworks,
+      hyperparameter tuning, experiment tracking with MLflow, and model registry.
+    subtasks:
+      - description: "Setup distributed training infrastructure"
+        completed: false
+      - description: "Implement training pipelines for each model"
+        completed: false
+      - description: "Add hyperparameter tuning with Optuna"
+        completed: false
+      - description: "Integrate MLflow tracking"
+        completed: false
+      - description: "Create model registry"
+        completed: false
+      - description: "Implement cross-validation"
+        completed: false
+    outputs: [
+      "training/pipelines/",
+      "training/models/",
+      "mlflow/experiments/",
+      "models/registry/"
+    ]
+    acceptance_criteria:
+      - "All models training successfully"
+      - "MLflow tracking all metrics"
+      - "Hyperparameter tuning improving accuracy"
+      - "Model registry versioning working"
+    definition_of_done: "Training pipeline fully automated"
+    artifacts:
+      spec: "docs/specs/training-pipeline.yaml"
+      tests: "tests/training/**/*.py"
+      models: "models/trained/*.pkl"
+      experiments: "mlflow/experiments/*.json"
+      metrics: "metrics/training/*.json"
+      configs: "configs/training/*.yaml"
+      notebooks: [
+        "notebooks/model-exploration.ipynb",
+        "notebooks/hyperparameter-tuning.ipynb"
+      ]
+      reports: "reports/training/*.html"
+      properties: "docs/properties/model-invariants.json"
+    downstream: ["model-validation", "model-serving"]
+
+  - id: "model-validation"
+    status: "Blocked"
+    materialization: 0.7
+    description: "Model validation and testing framework"
+    detailed_description: |
+      Comprehensive model validation including performance testing, bias detection,
+      fairness evaluation, robustness testing, and production readiness checks.
+    subtasks:
+      - description: "Implement performance benchmarks"
+        completed: false
+      - description: "Add bias detection tests"
+        completed: false
+      - description: "Create fairness evaluations"
+        completed: false
+      - description: "Build robustness tests"
+        completed: false
+      - description: "Add explainability analysis"
+        completed: false
+    outputs: [
+      "validation/model_tests/",
+      "validation/reports/",
+      "validation/fairness/"
+    ]
+    acceptance_criteria:
+      - "All models passing validation"
+      - "No significant bias detected"
+      - "Fairness metrics acceptable"
+      - "Robustness tests passing"
+    definition_of_done: "Models validated for production deployment"
+    artifacts:
+      spec: "docs/specs/validation-criteria.yaml"
+      tests: "tests/model_validation/**/*.py"
+      reports: [
+        "reports/validation/performance.html",
+        "reports/validation/fairness.html",
+        "reports/validation/robustness.html"
+      ]
+      metrics: "metrics/validation/*.json"
+      notebooks: "notebooks/model-validation.ipynb"
+      properties: "docs/properties/validation-rules.json"
+    downstream: ["model-deployment"]
+
+  - id: "model-serving"
+    status: "Blocked"
+    materialization: 0.65
+    description: "Real-time model serving infrastructure"
+    detailed_description: |
+      Build scalable model serving layer using TorchServe and TensorFlow Serving
+      with API gateway, load balancing, caching, and A/B testing capabilities.
+    subtasks:
+      - description: "Setup TorchServe for PyTorch models"
+        completed: false
+      - description: "Configure TensorFlow Serving"
+        completed: false
+      - description: "Implement FastAPI gateway"
+        completed: false
+      - description: "Add Redis caching layer"
+        completed: false
+      - description: "Implement A/B testing framework"
+        completed: false
+    outputs: [
+      "serving/apis/",
+      "serving/configs/",
+      "serving/models/",
+      "serving/cache/"
+    ]
+    acceptance_criteria:
+      - "All models served successfully"
+      - "Latency < 100ms p99"
+      - "Caching improving performance"
+      - "A/B testing functional"
+    definition_of_done: "Serving layer handling 10K RPS"
+    artifacts:
+      spec: "docs/specs/serving-api.yaml"
+      tests: "tests/serving/**/*.py"
+      configs: [
+        "configs/torchserve/*.properties",
+        "configs/tensorflow_serving/*.conf"
+      ]
+      deployment: "k8s/serving/*.yaml"
+      monitoring: "monitoring/serving/*.json"
+      documentation: "docs/api-reference.md"
+      benchmarks: "benchmarks/serving/*.json"
+    downstream: ["model-monitoring", "api-gateway"]
+
+  - id: "model-deployment"
+    status: "Blocked"
+    materialization: 0.6
+    description: "CI/CD pipeline for model deployment"
+    detailed_description: |
+      Automated deployment pipeline with canary releases, rollback capabilities,
+      model versioning, and blue-green deployments on Kubernetes.
+    subtasks:
+      - description: "Create GitOps deployment pipeline"
+        completed: false
+      - description: "Implement canary deployment"
+        completed: false
+      - description: "Add automated rollback"
+        completed: false
+      - description: "Setup blue-green deployment"
+        completed: false
+      - description: "Create deployment validation"
+        completed: false
+    outputs: [
+      ".github/workflows/deploy.yaml",
+      "k8s/deployments/",
+      "scripts/deploy/"
+    ]
+    acceptance_criteria:
+      - "Automated deployment working"
+      - "Canary releases successful"
+      - "Rollback tested and functional"
+      - "Zero-downtime deployments"
+    definition_of_done: "Full CI/CD pipeline operational"
+    artifacts:
+      spec: "docs/specs/deployment-strategy.yaml"
+      tests: "tests/deployment/**/*.py"
+      configs: "configs/deployment/*.yaml"
+      scripts: "scripts/deployment/*.sh"
+      workflows: ".github/workflows/model-*.yaml"
+      documentation: "docs/deployment-guide.md"
+      manifests: "k8s/models/*.yaml"
+    downstream: ["model-monitoring"]
+
+  - id: "model-monitoring"
+    status: "Blocked"
+    materialization: 0.55
+    description: "Production model monitoring system"
+    detailed_description: |
+      Implement comprehensive monitoring including performance metrics,
+      data drift detection, prediction drift, and automated retraining triggers.
+    subtasks:
+      - description: "Setup Prometheus metrics"
+        completed: false
+      - description: "Implement drift detection"
+        completed: false
+      - description: "Create performance dashboards"
+        completed: false
+      - description: "Add alerting system"
+        completed: false
+      - description: "Build retraining triggers"
+        completed: false
+    outputs: [
+      "monitoring/metrics/",
+      "monitoring/alerts/",
+      "dashboards/grafana/"
+    ]
+    acceptance_criteria:
+      - "All metrics collected"
+      - "Drift detected accurately"
+      - "Alerts firing correctly"
+      - "Retraining triggered automatically"
+    definition_of_done: "Complete observability achieved"
+    artifacts:
+      spec: "docs/specs/monitoring-strategy.yaml"
+      tests: "tests/monitoring/**/*.py"
+      configs: [
+        "configs/prometheus/*.yaml",
+        "configs/grafana/*.json"
+      ]
+      alerts: "monitoring/alerts/*.yaml"
+      dashboards: "dashboards/*.json"
+      reports: "reports/monitoring/*.html"
+      notebooks: "notebooks/drift-analysis.ipynb"
+    downstream: ["optimization-pipeline"]
+
+  - id: "data-monitoring"
+    status: "Blocked"
+    materialization: 0.6
+    description: "Data pipeline monitoring and alerting"
+    detailed_description: |
+      Monitor data pipeline health, quality metrics, processing latency,
+      and implement alerting for data issues and pipeline failures.
+    subtasks:
+      - description: "Implement pipeline health checks"
+        completed: false
+      - description: "Add data quality metrics"
+        completed: false
+      - description: "Monitor processing latency"
+        completed: false
+      - description: "Create alerting rules"
+        completed: false
+    outputs: [
+      "monitoring/data/",
+      "alerts/data_quality.yaml"
+    ]
+    acceptance_criteria:
+      - "Pipeline health visible"
+      - "Quality metrics tracked"
+      - "Alerts configured"
+    definition_of_done: "Data monitoring operational"
+    artifacts:
+      spec: "docs/specs/data-monitoring.yaml"
+      tests: "tests/data_monitoring/**/*.py"
+      dashboards: "dashboards/data/*.json"
+      alerts: "alerts/data/*.yaml"
+      metrics: "metrics/data/*.json"
+    downstream: ["optimization-pipeline"]
+
+  - id: "api-gateway"
+    status: "Blocked"
+    materialization: 0.5
+    description: "API gateway for all ML services"
+    detailed_description: |
+      Central API gateway handling authentication, rate limiting,
+      request routing, and providing unified interface for all ML services.
+    subtasks:
+      - description: "Implement Kong API gateway"
+        completed: false
+      - description: "Add authentication layer"
+        completed: false
+      - description: "Configure rate limiting"
+        completed: false
+      - description: "Setup request routing"
+        completed: false
+    outputs: [
+      "gateway/configs/",
+      "gateway/plugins/"
+    ]
+    acceptance_criteria:
+      - "Gateway routing correctly"
+      - "Authentication working"
+      - "Rate limiting functional"
+    definition_of_done: "API gateway fully operational"
+    artifacts:
+      spec: "docs/specs/api-gateway.yaml"
+      tests: "tests/gateway/**/*.py"
+      configs: "configs/kong/*.yaml"
+      documentation: "docs/api-gateway.md"
+    downstream: ["optimization-pipeline"]
+
+  - id: "optimization-pipeline"
+    status: "Blocked"
+    materialization: 0.4
+    description: "Performance optimization and cost reduction"
+    detailed_description: |
+      Optimize entire ML pipeline for performance and cost including
+      model compression, inference optimization, and resource autoscaling.
+    subtasks:
+      - description: "Implement model quantization"
+        completed: false
+      - description: "Add model pruning"
+        completed: false
+      - description: "Optimize inference pipeline"
+        completed: false
+      - description: "Setup autoscaling policies"
+        completed: false
+      - description: "Implement cost monitoring"
+        completed: false
+    outputs: [
+      "optimization/models/",
+      "optimization/configs/",
+      "optimization/reports/"
+    ]
+    acceptance_criteria:
+      - "Model size reduced by 50%"
+      - "Inference speed improved 2x"
+      - "Cost reduced by 30%"
+      - "Autoscaling working"
+    definition_of_done: "Pipeline fully optimized"
+    artifacts:
+      spec: "docs/specs/optimization-strategy.yaml"
+      tests: "tests/optimization/**/*.py"
+      models: "models/optimized/*.onnx"
+      benchmarks: "benchmarks/optimization/*.json"
+      reports: [
+        "reports/optimization/performance.html",
+        "reports/optimization/cost.html"
+      ]
+      configs: "configs/optimization/*.yaml"
+      notebooks: "notebooks/optimization-analysis.ipynb"
+      documentation: "docs/optimization-guide.md"
+    downstream: []

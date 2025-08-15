@@ -1,0 +1,466 @@
+version: "0.4"
+plan_id: "multi-node-workflow"
+plan_name: "E-commerce Platform Development"
+design_output: "docs/design/e-commerce.md"
+global_bpmn: "docs/bpmn/e-commerce-flow.json"
+
+context:
+  business_goal: "Build a scalable e-commerce platform with microservices architecture"
+  non_functional_requirements:
+    - "Support 100K concurrent users"
+    - "Sub-second response times"
+    - "99.99% uptime"
+    - "PCI DSS compliance"
+
+architecture:
+  overview: "Microservices architecture with API Gateway, deployed on AWS EKS"
+  adrs:
+    - "docs/adr/ADR-001-microservices.md"
+    - "docs/adr/ADR-002-aws-deployment.md"
+  constraints:
+    - "Must integrate with existing inventory system"
+    - "Support multiple payment gateways"
+    - "GDPR compliant"
+
+tooling:
+  primary_language: "Go"
+  secondary_languages: ["Python", "JavaScript", "SQL"]
+  frameworks: ["Gin", "GORM", "React", "PostgreSQL", "Redis", "Kafka"]
+  coding_standards:
+    lint: "golangci-lint"
+    formatting: "gofmt"
+    testing: "minimum 85% coverage"
+
+entry_node: "setup-infrastructure"
+
+nodes:
+  - id: "setup-infrastructure"
+    status: "Ready"
+    materialization: 1.0
+    description: "Set up AWS infrastructure and Kubernetes cluster"
+    detailed_description: |
+      Provision AWS resources including VPC, EKS cluster, RDS instances,
+      ElastiCache, and S3 buckets. Configure networking and security groups.
+    subtasks:
+      - description: "Create Terraform modules for AWS resources"
+        completed: false
+      - description: "Setup EKS cluster with auto-scaling"
+        completed: false
+      - description: "Configure VPC and security groups"
+        completed: false
+      - description: "Setup RDS PostgreSQL instances"
+        completed: false
+    outputs: ["terraform/", "k8s/manifests/", "docs/infrastructure.md"]
+    acceptance_criteria:
+      - "All AWS resources provisioned"
+      - "Kubernetes cluster operational"
+      - "Network security configured"
+    definition_of_done: "Infrastructure fully provisioned and tested"
+    downstream: ["product-service", "user-service", "api-gateway"]
+
+  - id: "api-gateway"
+    status: "Blocked"
+    materialization: 0.9
+    description: "Implement API Gateway for service orchestration"
+    detailed_description: |
+      Build the central API gateway that routes requests to appropriate microservices,
+      handles authentication, rate limiting, and request/response transformation.
+    subtasks:
+      - description: "Implement routing logic"
+        completed: false
+      - description: "Add JWT authentication middleware"
+        completed: false
+      - description: "Implement rate limiting"
+        completed: false
+      - description: "Add request/response logging"
+        completed: false
+    outputs: ["services/api-gateway/", "configs/routes.yaml"]
+    acceptance_criteria:
+      - "All routes properly configured"
+      - "Authentication working"
+      - "Rate limiting functional"
+    definition_of_done: "Gateway routing all services correctly"
+    required_knowledge:
+      - "API Gateway patterns"
+      - "JWT authentication"
+      - "Rate limiting strategies"
+    downstream: ["frontend-app", "mobile-api"]
+
+  - id: "product-service"
+    status: "Blocked"
+    materialization: 0.8
+    description: "Build product catalog microservice"
+    detailed_description: |
+      Develop the product management service handling product CRUD operations,
+      categories, inventory tracking, and search functionality with Elasticsearch.
+    subtasks:
+      - description: "Design product database schema"
+        completed: false
+      - description: "Implement CRUD APIs"
+        completed: false
+      - description: "Integrate Elasticsearch for search"
+        completed: false
+      - description: "Add caching layer with Redis"
+        completed: false
+    outputs: ["services/product/", "migrations/product/"]
+    acceptance_criteria:
+      - "All CRUD operations working"
+      - "Search returning relevant results"
+      - "Cache hit rate > 80%"
+    definition_of_done: "Product service fully functional with search"
+    artifacts:
+      spec: "specs/product-service.yaml"
+      tests: "tests/product/*"
+      bpmn: "bpmn/product-flow.json"
+    downstream: ["cart-service", "search-service"]
+
+  - id: "user-service"
+    status: "Blocked"
+    materialization: 0.85
+    description: "Implement user management and authentication service"
+    detailed_description: |
+      Create user service handling registration, authentication, profile management,
+      and integration with OAuth providers (Google, Facebook).
+    subtasks:
+      - description: "Implement user registration and login"
+        completed: false
+      - description: "Add OAuth2 integration"
+        completed: false
+      - description: "Implement profile management"
+        completed: false
+      - description: "Add email verification"
+        completed: false
+    outputs: ["services/user/", "migrations/user/"]
+    acceptance_criteria:
+      - "Registration and login working"
+      - "OAuth providers integrated"
+      - "Email verification functional"
+    definition_of_done: "User service with OAuth fully operational"
+    artifacts:
+      spec: "specs/user-service.yaml"
+      tests: "tests/user/*"
+      properties: "properties/user-invariants.json"
+    downstream: ["cart-service", "order-service", "notification-service"]
+
+  - id: "cart-service"
+    status: "Blocked"
+    materialization: 0.7
+    description: "Shopping cart management service"
+    detailed_description: |
+      Implement shopping cart functionality with session management,
+      cart persistence, and real-time inventory validation.
+    subtasks:
+      - description: "Design cart data model"
+        completed: false
+      - description: "Implement cart CRUD operations"
+        completed: false
+      - description: "Add inventory validation"
+        completed: false
+      - description: "Implement cart persistence"
+        completed: false
+    outputs: ["services/cart/", "migrations/cart/"]
+    acceptance_criteria:
+      - "Cart operations working"
+      - "Inventory validation accurate"
+      - "Session management functional"
+    definition_of_done: "Cart service integrated with product and user services"
+    downstream: ["order-service", "checkout-service"]
+
+  - id: "order-service"
+    status: "Blocked"
+    materialization: 0.6
+    description: "Order processing and management service"
+    detailed_description: |
+      Build order service handling order creation, status tracking,
+      order history, and integration with inventory and payment services.
+    subtasks:
+      - description: "Design order state machine"
+        completed: false
+      - description: "Implement order placement logic"
+        completed: false
+      - description: "Add order tracking APIs"
+        completed: false
+      - description: "Implement order history"
+        completed: false
+    outputs: ["services/order/", "migrations/order/"]
+    acceptance_criteria:
+      - "Order placement working"
+      - "State transitions correct"
+      - "Order history accurate"
+    definition_of_done: "Order service with complete lifecycle management"
+    artifacts:
+      spec: "specs/order-service.yaml"
+      bpmn: "bpmn/order-flow.json"
+      tests: "tests/order/*"
+    downstream: ["payment-service", "shipping-service", "notification-service"]
+
+  - id: "payment-service"
+    status: "Blocked"
+    materialization: 0.5
+    description: "Payment processing service with multiple gateways"
+    detailed_description: |
+      Implement secure payment processing supporting Stripe, PayPal,
+      and direct card payments with PCI DSS compliance.
+    subtasks:
+      - description: "Integrate Stripe payment gateway"
+        completed: false
+      - description: "Integrate PayPal"
+        completed: false
+      - description: "Implement payment tokenization"
+        completed: false
+      - description: "Add refund processing"
+        completed: false
+    outputs: ["services/payment/", "configs/payment-gateways.yaml"]
+    acceptance_criteria:
+      - "All payment methods working"
+      - "PCI DSS compliant"
+      - "Refunds processing correctly"
+    definition_of_done: "Payment service fully PCI compliant and operational"
+    required_knowledge:
+      - "Payment gateway APIs"
+      - "PCI DSS requirements"
+      - "Security best practices"
+    downstream: ["notification-service", "analytics-service"]
+
+  - id: "notification-service"
+    status: "Blocked"
+    materialization: 0.65
+    description: "Multi-channel notification service"
+    detailed_description: |
+      Build notification service supporting email, SMS, and push notifications
+      for order updates, marketing campaigns, and system alerts.
+    subtasks:
+      - description: "Implement email notifications with SendGrid"
+        completed: false
+      - description: "Add SMS notifications with Twilio"
+        completed: false
+      - description: "Implement push notifications"
+        completed: false
+      - description: "Create notification templates"
+        completed: false
+    outputs: ["services/notification/", "templates/notifications/"]
+    acceptance_criteria:
+      - "All channels functional"
+      - "Template rendering working"
+      - "Delivery tracking accurate"
+    definition_of_done: "Notification service sending via all channels"
+    downstream: ["analytics-service"]
+
+  - id: "search-service"
+    status: "Blocked"
+    materialization: 0.55
+    description: "Advanced search and recommendation service"
+    detailed_description: |
+      Implement Elasticsearch-based search with filters, facets,
+      and ML-powered product recommendations.
+    subtasks:
+      - description: "Setup Elasticsearch cluster"
+        completed: false
+      - description: "Implement search APIs"
+        completed: false
+      - description: "Add filtering and faceting"
+        completed: false
+      - description: "Implement recommendation engine"
+        completed: false
+    outputs: ["services/search/", "ml-models/recommendations/"]
+    acceptance_criteria:
+      - "Search returning relevant results"
+      - "Filters working correctly"
+      - "Recommendations personalized"
+    definition_of_done: "Search service with ML recommendations operational"
+    downstream: ["frontend-app", "analytics-service"]
+
+  - id: "shipping-service"
+    status: "Blocked"
+    materialization: 0.6
+    description: "Shipping and logistics management"
+    detailed_description: |
+      Integrate with shipping providers (FedEx, UPS, USPS) for
+      rate calculation, label generation, and tracking.
+    subtasks:
+      - description: "Integrate shipping provider APIs"
+        completed: false
+      - description: "Implement rate calculation"
+        completed: false
+      - description: "Add label generation"
+        completed: false
+      - description: "Implement tracking updates"
+        completed: false
+    outputs: ["services/shipping/", "configs/shipping-providers.yaml"]
+    acceptance_criteria:
+      - "Rate calculation accurate"
+      - "Labels generating correctly"
+      - "Tracking updates working"
+    definition_of_done: "Shipping service integrated with all providers"
+    downstream: ["notification-service"]
+
+  - id: "checkout-service"
+    status: "Blocked"
+    materialization: 0.5
+    description: "Checkout orchestration service"
+    detailed_description: |
+      Orchestrate the complete checkout flow coordinating cart,
+      payment, order, and shipping services.
+    subtasks:
+      - description: "Implement checkout workflow"
+        completed: false
+      - description: "Add address validation"
+        completed: false
+      - description: "Implement tax calculation"
+        completed: false
+      - description: "Add order confirmation"
+        completed: false
+    outputs: ["services/checkout/", "workflows/checkout.yaml"]
+    acceptance_criteria:
+      - "Checkout flow seamless"
+      - "All validations working"
+      - "Order creation successful"
+    definition_of_done: "Complete checkout flow operational"
+    artifacts:
+      bpmn: "bpmn/checkout-flow.json"
+      spec: "specs/checkout-service.yaml"
+    downstream: ["frontend-app"]
+
+  - id: "frontend-app"
+    status: "Blocked"
+    materialization: 0.4
+    description: "React-based web frontend application"
+    detailed_description: |
+      Build responsive web application with React, Redux for state management,
+      and modern UI/UX following Material Design principles.
+    subtasks:
+      - description: "Setup React application structure"
+        completed: false
+      - description: "Implement product browsing"
+        completed: false
+      - description: "Build checkout flow UI"
+        completed: false
+      - description: "Add user account pages"
+        completed: false
+    outputs: ["frontend/web/", "frontend/assets/"]
+    acceptance_criteria:
+      - "All pages responsive"
+      - "Cross-browser compatible"
+      - "Accessibility compliant"
+    definition_of_done: "Frontend fully integrated with all services"
+    downstream: ["testing-suite"]
+
+  - id: "mobile-api"
+    status: "Blocked"
+    materialization: 0.3
+    description: "Mobile-optimized API layer"
+    detailed_description: |
+      Create GraphQL API optimized for mobile applications with
+      efficient data fetching and offline support.
+    subtasks:
+      - description: "Setup GraphQL server"
+        completed: false
+      - description: "Define mobile-optimized schema"
+        completed: false
+      - description: "Implement resolvers"
+        completed: false
+      - description: "Add caching strategy"
+        completed: false
+    outputs: ["services/mobile-api/", "schemas/mobile.graphql"]
+    acceptance_criteria:
+      - "GraphQL queries optimized"
+      - "Response times < 200ms"
+      - "Offline support working"
+    definition_of_done: "Mobile API fully functional with caching"
+    downstream: ["mobile-apps"]
+
+  - id: "mobile-apps"
+    status: "Blocked"
+    materialization: 0.2
+    description: "iOS and Android mobile applications"
+    detailed_description: |
+      Develop native mobile applications for iOS and Android using
+      React Native with offline capabilities and push notifications.
+    subtasks:
+      - description: "Setup React Native project"
+        completed: false
+      - description: "Implement core features"
+        completed: false
+      - description: "Add offline support"
+        completed: false
+      - description: "Integrate push notifications"
+        completed: false
+    outputs: ["mobile/ios/", "mobile/android/"]
+    acceptance_criteria:
+      - "Apps functional on both platforms"
+      - "Offline mode working"
+      - "Push notifications delivered"
+    definition_of_done: "Mobile apps published to app stores"
+    downstream: ["testing-suite"]
+
+  - id: "analytics-service"
+    status: "Blocked"
+    materialization: 0.4
+    description: "Business analytics and reporting service"
+    detailed_description: |
+      Build analytics service for tracking user behavior, sales metrics,
+      and generating business intelligence reports.
+    subtasks:
+      - description: "Setup data pipeline with Kafka"
+        completed: false
+      - description: "Implement event tracking"
+        completed: false
+      - description: "Build reporting APIs"
+        completed: false
+      - description: "Create dashboard visualizations"
+        completed: false
+    outputs: ["services/analytics/", "dashboards/"]
+    acceptance_criteria:
+      - "Events tracked accurately"
+      - "Reports generated correctly"
+      - "Real-time dashboards working"
+    definition_of_done: "Analytics providing actionable insights"
+    downstream: ["monitoring-suite"]
+
+  - id: "testing-suite"
+    status: "Blocked"
+    materialization: 0.3
+    description: "Comprehensive testing suite"
+    detailed_description: |
+      Implement end-to-end testing, load testing, and security testing
+      for all services and applications.
+    subtasks:
+      - description: "Write E2E tests with Cypress"
+        completed: false
+      - description: "Implement load tests with K6"
+        completed: false
+      - description: "Add security scanning"
+        completed: false
+      - description: "Setup CI/CD pipelines"
+        completed: false
+    outputs: ["tests/e2e/", "tests/load/", ".github/workflows/"]
+    acceptance_criteria:
+      - "All critical paths tested"
+      - "Load tests passing"
+      - "No critical vulnerabilities"
+    definition_of_done: "All tests automated in CI/CD"
+    downstream: ["monitoring-suite"]
+
+  - id: "monitoring-suite"
+    status: "Blocked"
+    materialization: 0.2
+    description: "Observability and monitoring implementation"
+    detailed_description: |
+      Setup comprehensive monitoring with Prometheus, Grafana, and ELK stack
+      for metrics, logs, and distributed tracing.
+    subtasks:
+      - description: "Setup Prometheus and Grafana"
+        completed: false
+      - description: "Implement distributed tracing"
+        completed: false
+      - description: "Configure ELK stack"
+        completed: false
+      - description: "Create alerting rules"
+        completed: false
+    outputs: ["monitoring/", "alerts/rules.yaml"]
+    acceptance_criteria:
+      - "All services monitored"
+      - "Alerts configured"
+      - "Dashboards operational"
+    definition_of_done: "Full observability achieved"
+    downstream: []

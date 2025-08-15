@@ -1,0 +1,98 @@
+# This file contains various validation errors for testing error handling
+
+version: "0.3"  # Invalid version (should be 0.4)
+plan_id: ""  # Empty plan_id
+plan_name: ""  # Empty plan_name
+# Missing design_output field
+# Missing global_bpmn field
+
+context:
+  # Missing business_goal
+  non_functional_requirements: "Should be an array"  # Wrong type
+
+architecture:
+  # Missing overview
+  adrs: "Should be an array"  # Wrong type
+  constraints:
+    - 123  # Should be string
+    - true  # Should be string
+
+tooling:
+  # Missing primary_language
+  secondary_languages: "Should be array"  # Wrong type
+  frameworks: []  # Empty array
+  coding_standards: "Should be object"  # Wrong type
+
+# Missing entry_node
+
+nodes:
+  - id: ""  # Empty id
+    # Missing status
+    materialization: "one"  # Should be number
+    # Missing description
+    outputs: "Should be array"  # Wrong type
+    downstream: 
+      - "non-existent-node"  # References non-existent node
+  
+  - id: "duplicate-id"
+    status: "Invalid Status"  # Invalid status value
+    materialization: 1.5  # Out of range (should be 0-1)
+    description: "First duplicate"
+    outputs: []
+    downstream: []
+  
+  - id: "duplicate-id"  # Duplicate id
+    status: "Ready"
+    materialization: -0.5  # Negative value
+    description: "Second duplicate"
+    outputs: []
+    downstream: []
+  
+  - id: "circular-ref-1"
+    status: "Ready"
+    materialization: 0.5
+    description: "Creates circular dependency"
+    outputs: []
+    downstream: ["circular-ref-2"]
+  
+  - id: "circular-ref-2"
+    status: "Ready"
+    materialization: 0.5
+    description: "Creates circular dependency"
+    outputs: []
+    downstream: ["circular-ref-1"]  # Circular reference
+  
+  - id: "missing-required-fields"
+    # Only has id, missing all other required fields
+  
+  - # Node without any fields
+  
+  - id: "invalid-subtasks"
+    status: "Ready"
+    materialization: 0.7
+    description: "Node with invalid subtasks"
+    subtasks: "Should be array"  # Wrong type
+    outputs: []
+    downstream: []
+  
+  - id: "invalid-artifacts"
+    status: "Ready"
+    materialization: 0.6
+    description: "Node with invalid artifacts"
+    outputs: []
+    artifacts:
+      bpmn: []  # Should be string
+      spec: 123  # Should be string
+      tests: true  # Should be string
+      properties: {}  # Should be string
+    downstream: []
+  
+  - id: "broken-downstream"
+    status: "Ready"
+    materialization: 0.8
+    description: "Node with broken downstream"
+    outputs: []
+    downstream:
+      - []  # Should be string
+      - 456  # Should be string
+      - true  # Should be string

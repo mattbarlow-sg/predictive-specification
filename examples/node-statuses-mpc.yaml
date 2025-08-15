@@ -1,0 +1,141 @@
+version: "0.4"
+plan_id: "status-test-plan"
+plan_name: "Node Status Testing"
+design_output: "docs/design.md"
+global_bpmn: "docs/global.bpmn"
+
+context:
+  business_goal: "Test different node statuses"
+  non_functional_requirements:
+    - "High availability"
+    - "Performance monitoring"
+
+architecture:
+  overview: "Status testing architecture"
+  adrs:
+    - "docs/adr/ADR-001.md"
+  constraints:
+    - "Must validate all status transitions"
+
+tooling:
+  primary_language: "JavaScript"
+  secondary_languages: ["HTML", "CSS"]
+  frameworks: ["React", "Node.js"]
+  coding_standards:
+    lint: "eslint"
+    formatting: "prettier"
+    testing: "jest"
+
+entry_node: "ready-node"
+
+nodes:
+  - id: "ready-node"
+    status: "Ready"
+    materialization: 1.0
+    description: "Node in Ready status - can be executed"
+    detailed_description: |
+      This node is fully defined and ready for implementation.
+      All dependencies are satisfied and it can be started immediately.
+    subtasks:
+      - description: "Initialize project"
+        completed: false
+      - description: "Setup environment"
+        completed: false
+    outputs: ["setup.log", "config.json"]
+    acceptance_criteria:
+      - "Environment variables configured"
+      - "Dependencies installed"
+    definition_of_done: "Setup complete and verified"
+    required_knowledge:
+      - "Node.js basics"
+      - "Environment configuration"
+    downstream: ["in-progress-node", "blocked-node"]
+
+  - id: "in-progress-node"
+    status: "In Progress"
+    materialization: 0.8
+    description: "Node currently being worked on"
+    detailed_description: |
+      This node is actively being developed.
+      Some tasks are complete but work is ongoing.
+    subtasks:
+      - description: "Write core logic"
+        completed: true
+      - description: "Add error handling"
+        completed: false
+      - description: "Write tests"
+        completed: false
+    outputs: ["src/main.js", "tests/main.test.js"]
+    acceptance_criteria:
+      - "Core functionality implemented"
+      - "Unit tests passing"
+    definition_of_done: "All tests passing with 80% coverage"
+    artifacts:
+      spec: "specs/main.yaml"
+      tests: "tests/main/*"
+    downstream: ["completed-node"]
+
+  - id: "blocked-node"
+    status: "Blocked"
+    materialization: 0.5
+    description: "Node blocked by external dependency"
+    detailed_description: |
+      This node cannot proceed until upstream dependencies are resolved.
+      Waiting for API access and database credentials.
+    subtasks:
+      - description: "Request API access"
+        completed: true
+      - description: "Configure database connection"
+        completed: false
+      - description: "Implement data layer"
+        completed: false
+    outputs: ["src/data/repository.js"]
+    acceptance_criteria:
+      - "Database connection established"
+      - "API authentication working"
+    definition_of_done: "Full data layer operational"
+    required_knowledge:
+      - "Database design"
+      - "API integration"
+    artifacts:
+      bpmn: "bpmn/data-flow.json"
+      properties: "properties/data-invariants.json"
+    downstream: ["completed-node"]
+
+  - id: "completed-node"
+    status: "Completed"
+    materialization: 0.2
+    description: "Node that has been fully implemented"
+    detailed_description: |
+      This node has been successfully completed.
+      All tasks are done and acceptance criteria met.
+    subtasks:
+      - description: "Implementation finished"
+        completed: true
+      - description: "Code reviewed"
+        completed: true
+      - description: "Deployed to staging"
+        completed: true
+    outputs: ["dist/bundle.js", "deploy.log"]
+    acceptance_criteria:
+      - "All tests passing"
+      - "Code review approved"
+      - "Deployed successfully"
+    definition_of_done: "Running in production"
+    artifacts:
+      spec: "specs/completed.yaml"
+      tests: "tests/completed/*"
+      properties: "properties/completed.json"
+    downstream: []
+
+  - id: "skipped-node"
+    status: "Skipped"
+    materialization: 0.0
+    description: "Node that was skipped due to change in requirements"
+    detailed_description: |
+      This node was originally planned but is no longer needed.
+      Requirements changed and this functionality is not required.
+    outputs: []
+    acceptance_criteria: []
+    definition_of_done: "Not applicable - skipped"
+    downstream: []

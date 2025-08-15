@@ -1,0 +1,257 @@
+version: "0.4"
+plan_id: "progressive-development"
+plan_name: "Progressive Development with Mixed Materialization"
+design_output: "docs/design/progressive.md"
+global_bpmn: ""
+
+context:
+  business_goal: "Demonstrate nodes at various stages of materialization"
+  non_functional_requirements:
+    - "Show progression from abstract to concrete"
+    - "Demonstrate iterative refinement"
+
+architecture:
+  overview: "System showing various levels of task definition and completion"
+  adrs: []
+  constraints:
+    - "Must show full materialization spectrum"
+
+tooling:
+  primary_language: "TypeScript"
+  secondary_languages: ["JavaScript", "CSS"]
+  frameworks: ["Next.js", "Tailwind", "Prisma"]
+  coding_standards:
+    lint: "eslint"
+    formatting: "prettier"
+    testing: "vitest"
+
+entry_node: "fully-materialized"
+
+nodes:
+  - id: "fully-materialized"
+    status: "Completed"
+    materialization: 1.0  # Fully concrete and implemented
+    description: "Completely defined and implemented feature"
+    detailed_description: |
+      This node represents a fully materialized task that has been:
+      - Completely specified with all details
+      - Fully implemented with code
+      - Tested and validated
+      - Documented thoroughly
+      - Deployed to production
+    subtasks:
+      - description: "Design database schema"
+        completed: true
+      - description: "Implement API endpoints"
+        completed: true
+      - description: "Write unit tests"
+        completed: true
+      - description: "Write integration tests"
+        completed: true
+      - description: "Deploy to production"
+        completed: true
+    outputs: [
+      "src/api/users.ts",
+      "src/db/schema.prisma",
+      "tests/users.test.ts",
+      "docs/api.md"
+    ]
+    acceptance_criteria:
+      - "All endpoints return correct data"
+      - "100% test coverage achieved"
+      - "Performance benchmarks met"
+      - "Documentation complete"
+    definition_of_done: "Feature live in production with monitoring"
+    required_knowledge:
+      - "REST API design"
+      - "Database design"
+      - "Testing strategies"
+    artifacts:
+      spec: "specs/users-api.yaml"
+      tests: "tests/users/**/*"
+      bpmn: "bpmn/user-flow.json"
+      properties: "properties/user-invariants.json"
+    downstream: ["highly-materialized"]
+
+  - id: "highly-materialized"
+    status: "In Progress"
+    materialization: 0.9  # Almost fully defined, minor details missing
+    description: "Well-defined task with implementation underway"
+    detailed_description: |
+      This task is highly materialized with most details worked out.
+      Implementation is in progress with clear specifications.
+      Some edge cases or optimizations may still need definition.
+    subtasks:
+      - description: "Core logic implemented"
+        completed: true
+      - description: "Basic tests written"
+        completed: true
+      - description: "Error handling added"
+        completed: false
+      - description: "Performance optimization"
+        completed: false
+    outputs: [
+      "src/services/auth.ts",
+      "tests/auth.basic.test.ts"
+    ]
+    acceptance_criteria:
+      - "Authentication flow working"
+      - "Token validation implemented"
+      - "Error cases handled"
+    definition_of_done: "Authentication service fully operational"
+    artifacts:
+      spec: "specs/auth-service.yaml"
+      tests: "tests/auth/*"
+    downstream: ["moderately-materialized"]
+
+  - id: "moderately-materialized"
+    status: "Ready"
+    materialization: 0.7  # Good understanding, some details to work out
+    description: "Reasonably defined task ready for implementation"
+    detailed_description: |
+      The core concept is clear and main approach defined.
+      Technical approach is chosen but implementation details
+      need to be worked out during development.
+    subtasks:
+      - description: "Research caching strategies"
+        completed: false
+      - description: "Implement cache layer"
+        completed: false
+      - description: "Add cache invalidation"
+        completed: false
+    outputs: ["src/cache/"]
+    acceptance_criteria:
+      - "Cache improves performance by 50%"
+      - "Cache invalidation working correctly"
+    definition_of_done: "Caching layer integrated and tested"
+    required_knowledge:
+      - "Caching patterns"
+      - "Redis"
+    downstream: ["partially-materialized", "somewhat-materialized"]
+
+  - id: "somewhat-materialized"
+    status: "Blocked"
+    materialization: 0.6  # General approach known, specifics unclear
+    description: "Task with known goals but implementation details TBD"
+    detailed_description: |
+      We know what needs to be achieved but specific implementation
+      approach needs more research and planning.
+    subtasks:
+      - description: "Research notification services"
+        completed: false
+      - description: "Choose notification provider"
+        completed: false
+      - description: "Implement notification system"
+        completed: false
+    outputs: ["src/notifications/"]
+    acceptance_criteria:
+      - "Notifications delivered reliably"
+      - "Multiple channels supported"
+    definition_of_done: "Notification system operational"
+    downstream: ["low-materialization"]
+
+  - id: "partially-materialized"
+    status: "Blocked"
+    materialization: 0.5  # Halfway between abstract and concrete
+    description: "Task with basic requirements but many unknowns"
+    detailed_description: |
+      Basic requirements understood but significant questions remain
+      about implementation approach and technical details.
+    subtasks:
+      - description: "Define search requirements"
+        completed: false
+      - description: "Evaluate search solutions"
+        completed: false
+      - description: "Implement chosen solution"
+        completed: false
+    outputs: []
+    acceptance_criteria:
+      - "Search returns relevant results"
+      - "Search performance acceptable"
+    definition_of_done: "Search functionality integrated"
+    downstream: ["low-materialization"]
+
+  - id: "low-materialization"
+    status: "Blocked"
+    materialization: 0.3  # Mostly abstract, few concrete details
+    description: "High-level feature with minimal specification"
+    detailed_description: |
+      Feature is identified as needed but very little concrete
+      planning has been done. Requires significant elaboration.
+    subtasks:
+      - description: "Gather requirements"
+        completed: false
+      - description: "Create technical design"
+        completed: false
+    outputs: []
+    acceptance_criteria: []
+    definition_of_done: "To be defined"
+    downstream: ["very-low-materialization"]
+
+  - id: "very-low-materialization"
+    status: "Blocked"
+    materialization: 0.15  # Very abstract, mostly conceptual
+    description: "Conceptual feature identified but not planned"
+    detailed_description: |
+      This represents a feature or capability that has been identified
+      as potentially valuable but no concrete planning has occurred.
+    outputs: []
+    downstream: ["minimal-materialization"]
+
+  - id: "minimal-materialization"
+    status: "Blocked"
+    materialization: 0.05  # Almost completely abstract
+    description: "Vague idea for potential future enhancement"
+    detailed_description: |
+      This is more of a placeholder for a potential future feature.
+      It exists in the plan but has virtually no concrete details.
+    outputs: []
+    downstream: ["zero-materialization"]
+
+  - id: "zero-materialization"
+    status: "Skipped"
+    materialization: 0.0  # Completely abstract or abandoned
+    description: "Placeholder or abandoned feature"
+    detailed_description: |
+      This node has zero materialization - either it's a pure placeholder
+      for something that might be needed, or it's been abandoned.
+    outputs: []
+    downstream: []
+
+  - id: "mid-range-active"
+    status: "In Progress"
+    materialization: 0.65  # Mid-range but actively worked on
+    description: "Moderately defined task being actively developed"
+    detailed_description: |
+      Shows that materialization level doesn't always correlate
+      with status - you can work on partially defined tasks.
+    subtasks:
+      - description: "Prototype implementation"
+        completed: true
+      - description: "Refine based on feedback"
+        completed: false
+    outputs: ["src/experimental/"]
+    acceptance_criteria:
+      - "Prototype demonstrates feasibility"
+    definition_of_done: "Prototype validated"
+    downstream: []
+
+  - id: "high-but-blocked"
+    status: "Blocked"
+    materialization: 0.85  # Well defined but can't proceed
+    description: "Well-specified task blocked by external dependency"
+    detailed_description: |
+      Despite being highly materialized and well-understood,
+      this task is blocked waiting for external API access.
+    subtasks:
+      - description: "Implementation ready"
+        completed: false
+      - description: "Waiting for API credentials"
+        completed: false
+    outputs: []
+    acceptance_criteria:
+      - "Integration with external service working"
+    definition_of_done: "External integration complete"
+    required_knowledge:
+      - "External API documentation"
+    downstream: []

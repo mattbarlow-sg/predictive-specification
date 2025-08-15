@@ -1,0 +1,23 @@
+version: "0.4"
+plan_id: "minimal-test-plan"
+plan_name: "Minimal MPC Example"
+design_output: ""
+
+context:
+  business_goal: "Test minimal MPC configuration"
+
+architecture:
+  overview: "Simple test architecture"
+
+tooling:
+  primary_language: "Python"
+
+entry_node: "initial-node"
+
+nodes:
+  - id: "initial-node"
+    status: "Ready"
+    materialization: 1.0
+    description: "Single minimal node"
+    outputs: ["output.txt"]
+    downstream: []
