@@ -39,7 +39,7 @@ allowed-tools: Bash(date:*),Bash(ls:*)
   - Third node and beyond: 0.2-0.4 (lower confidence, many unknowns)
   - Distant nodes: 0.1-0.2 (highly speculative, likely to change)
   - Remember: materialization is about confidence in executing the step as planned, NOT about implementation completeness
-- Write the plan to the `ai/<work-session-id>/plan.yaml`.
-- Validate the plan with `spec-maker mpc validate ai/<work-session-id>/plan.yaml`
-- Ensure the structure of the plan looks correct with `spec-maker mpc discover ai/<work-session-id>/plan.yaml`
+- Write the plan to the `ai/<CURRENT_IMPLEMENTATION_ID>/plan.yaml`.
+- Validate the plan with `spec-maker mpc validate ai/<CURRENT_IMPLEMENTATION_ID>/plan.yaml`
+- Ensure the structure of the plan looks correct with `spec-maker mpc discover ai/<CURRENT_IMPLEMENTATION_ID>/plan.yaml`
 - Stop when the plan is generated. Do not start implementation.
