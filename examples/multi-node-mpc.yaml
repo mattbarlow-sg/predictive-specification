@@ -2,7 +2,7 @@ version: "0.4"
 plan_id: "multi-node-workflow"
 plan_name: "E-commerce Platform Development"
 design_output: "docs/design/e-commerce.md"
-global_bpmn: "docs/bpmn/e-commerce-flow.json"
+global_bpmn: ""
 
 context:
   business_goal: "Build a scalable e-commerce platform with microservices architecture"

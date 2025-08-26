@@ -143,15 +143,38 @@ func (v *Validator) validateRequiredFields(yamlData []byte) error {
 	// Check top-level required fields
 	requiredFields := []string{"design_output", "global_bpmn"}
 	for _, field := range requiredFields {
-		if _, exists := rawData[field]; !exists {
+		value := rawData[field]
+		if value == nil {
 			return fmt.Errorf("required field '%s' is missing", field)
+		}
+		switch v := value.(type) {
+		case string:
+			if v == "" {
+				continue  // empty string is considered a decline
+			}
+		case []interface{}:
+			if len(v) == 0 {
+				continue  // empty array is considered a decline
+			}
+		default:
+			return fmt.Errorf("required field '%s' has invalid type", field)
 		}
 	}
 	
 	// Check architecture.adrs field
 	if arch, ok := rawData["architecture"].(map[string]interface{}); ok {
-		if _, exists := arch["adrs"]; !exists {
+		adrs := arch["adrs"]
+		if adrs == nil {
 			return fmt.Errorf("required field 'architecture.adrs' is missing")
+		}
+		switch v := adrs.(type) {
+		case []interface{}:
+			if len(v) > 0 {
+				break  // have items
+			}
+			// fall through
+		default:
+			return fmt.Errorf("required field 'architecture.adrs' must be an array")
 		}
 	} else {
 		return fmt.Errorf("required field 'architecture' is missing")

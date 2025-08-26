@@ -327,18 +327,18 @@ func discoverMPC(filename string) error {
 	}
 
 	// Check for global BPMN
-	globalBpmn, hasBpmn := data["global_bpmn"]
-	if !hasBpmn || (hasBpmn && globalBpmn == "") {
-		fmt.Println("Define or Decline global BPMN")
+	_, hasBpmn := data["global_bpmn"]
+	if !hasBpmn {
+		fmt.Println("This MPC file is missing the global BPMN configuration. If global BPMN is required, then generate it. Otherwise, set it to an empty string.")
 		return nil
 	}
 
 	// Check for global ADRs
 	architecture, hasArch := data["architecture"].(map[string]interface{})
 	if hasArch {
-		adrs, hasAdrs := architecture["adrs"]
-		if !hasAdrs || (hasAdrs && isEmptyArray(adrs)) {
-			fmt.Println("Define or Decline global ADRs")
+		_, hasAdrs := architecture["adrs"]
+		if !hasAdrs {
+			fmt.Println("This MPC file is missing the global ADR array. If global ADR is required, then generate it. Otherwise, set it to an empty array.")
 			return nil
 		}
 	}
