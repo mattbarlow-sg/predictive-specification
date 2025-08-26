@@ -1,0 +1,33 @@
+{
+  "$schema": "./../../schemas/bpmn-combined.json",
+  "process": {
+    "id": "auth_flow",
+    "name": "Authentication Flow",
+    "elements": {
+      "events": [
+        { "id": "start_auth", "name": "Start", "type": "startEvent" },
+        { "id": "end_auth_ok", "name": "Authenticated", "type": "endEvent" },
+        { "id": "end_auth_fail", "name": "Failed", "type": "endEvent" }
+      ],
+      "activities": [
+        { "id": "act_enter", "name": "Enter Credentials", "type": "userTask" },
+        { "id": "act_validate", "name": "Validate Credentials", "type": "serviceTask" },
+        { "id": "act_session", "name": "Create Session", "type": "serviceTask" },
+        { "id": "act_error", "name": "Show Error", "type": "userTask" }
+      ],
+      "gateways": [
+        { "id": "gw_ok", "name": "OK?", "type": "exclusiveGateway", "gatewayDirection": "diverging" }
+      ],
+      "sequenceFlows": [
+        { "id": "a1", "sourceRef": "start_auth", "targetRef": "act_enter" },
+        { "id": "a2", "sourceRef": "act_enter", "targetRef": "act_validate" },
+        { "id": "a3", "sourceRef": "act_validate", "targetRef": "gw_ok" },
+        { "id": "a4", "name": "Yes", "sourceRef": "gw_ok", "targetRef": "act_session", "conditionExpression": { "language": "jexl", "body": "valid == true" } },
+        { "id": "a5", "name": "No", "sourceRef": "gw_ok", "targetRef": "act_error", "conditionExpression": { "language": "jexl", "body": "valid == false" } },
+        { "id": "a6", "sourceRef": "act_session", "targetRef": "end_auth_ok" },
+        { "id": "a7", "sourceRef": "act_error", "targetRef": "end_auth_fail" }
+      ]
+    }
+  }
+}
+

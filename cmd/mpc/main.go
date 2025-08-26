@@ -32,16 +32,16 @@ var validateCmd = &cobra.Command{
 }
 
 var renderCmd = &cobra.Command{
-	Use:   "render <file> [format]",
-	Short: "Render MPC in different formats (text, yaml, json)",
-	Args:  cobra.RangeArgs(1, 2),
-	RunE: func(cmd *cobra.Command, args []string) error {
-		format := "text"
-		if len(args) > 1 {
-			format = args[1]
-		}
-		return renderMPC(args[0], format)
-	},
+    Use:   "render <file> [format]",
+    Short: "Render MPC (markdown, yaml, json, text)",
+    Args:  cobra.RangeArgs(1, 2),
+    RunE: func(cmd *cobra.Command, args []string) error {
+        format := "markdown"
+        if len(args) > 1 {
+            format = args[1]
+        }
+        return renderMPC(args[0], format)
+    },
 }
 
 var summaryCmd = &cobra.Command{
@@ -169,48 +169,172 @@ func validateMPC(filename string) error {
 }
 
 func renderMPC(filename string, format string) error {
-	data, err := loadMPCFile(filename)
-	if err != nil {
-		return err
-	}
+    data, err := loadMPCFile(filename)
+    if err != nil {
+        return err
+    }
 
-	switch format {
-	case "json":
-		encoder := json.NewEncoder(os.Stdout)
-		encoder.SetIndent("", "  ")
-		return encoder.Encode(data)
-	
-	case "yaml":
-		encoder := yaml.NewEncoder(os.Stdout)
-		return encoder.Encode(data)
-	
-	default: // text format
-		fmt.Println(strings.Repeat("=", 60))
-		fmt.Printf("MPC Plan: %v\n", data["plan_name"])
-		fmt.Printf("Plan ID: %v\n", data["plan_id"])
-		fmt.Println(strings.Repeat("=", 60))
-		
-		if context, ok := data["context"].(map[string]interface{}); ok {
-			fmt.Printf("\nBusiness Goal: %v\n", context["business_goal"])
-		}
-		
-		if nodes, ok := data["nodes"].([]interface{}); ok {
-			fmt.Printf("\nTotal Nodes: %d\n", len(nodes))
-			fmt.Println("\nNode List:")
-			for _, n := range nodes {
-				if node, ok := n.(map[string]interface{}); ok {
-					status := node["status"]
-					mat := 0.0
-					if m, ok := node["materialization"].(float64); ok {
-						mat = m
-					}
-					fmt.Printf("  [%-12s] %-30s (mat: %.1f)\n", status, node["id"], mat)
-				}
-			}
-		}
-	}
+    switch format {
+    case "json":
+        encoder := json.NewEncoder(os.Stdout)
+        encoder.SetIndent("", "  ")
+        return encoder.Encode(data)
+    
+    case "yaml":
+        encoder := yaml.NewEncoder(os.Stdout)
+        return encoder.Encode(data)
+    case "text":
+        // For compatibility, text renders the full markdown too
+        fmt.Print(renderMPCMarkdown(data))
+        return nil
+    default: // markdown
+        fmt.Print(renderMPCMarkdown(data))
+        return nil
+    }
 
-	return nil
+    return nil
+}
+
+func renderMPCMarkdown(data map[string]interface{}) string {
+    var b strings.Builder
+    title := fmt.Sprintf("%v", data["plan_name"])
+    b.WriteString(fmt.Sprintf("# MPC Plan: %s\n\n", title))
+    // Basic info
+    b.WriteString("## Overview\n\n")
+    if v := data["plan_id"]; v != nil { b.WriteString(fmt.Sprintf("- Plan ID: %v\n", v)) }
+    if v := data["version"]; v != nil { b.WriteString(fmt.Sprintf("- Version: %v\n", v)) }
+    if v := data["entry_node"]; v != nil { b.WriteString(fmt.Sprintf("- Entry Node: %v\n", v)) }
+    if v := data["design_output"]; v != nil { b.WriteString(fmt.Sprintf("- Design Output: %v\n", v)) }
+    if v := data["global_bpmn"]; v != nil { b.WriteString(fmt.Sprintf("- Global BPMN: %v\n", v)) }
+    b.WriteString("\n")
+
+    // Context
+    if ctx, ok := data["context"].(map[string]interface{}); ok {
+        b.WriteString("## Context\n\n")
+        if v, ok := ctx["business_goal"].(string); ok && v != "" {
+            b.WriteString("### Business Goal\n" + v + "\n\n")
+        }
+        if nfr, ok := ctx["non_functional_requirements"].([]interface{}); ok && len(nfr) > 0 {
+            b.WriteString("### Non-Functional Requirements\n")
+            for _, it := range nfr { b.WriteString("- "+fmt.Sprintf("%v", it)+"\n") }
+            b.WriteString("\n")
+        }
+    }
+
+    // Architecture
+    if arch, ok := data["architecture"].(map[string]interface{}); ok {
+        b.WriteString("## Architecture\n\n")
+        if v, ok := arch["overview"].(string); ok && v != "" {
+            b.WriteString("### Overview\n" + v + "\n\n")
+        }
+        if arr, ok := arch["constraints"].([]interface{}); ok && len(arr) > 0 {
+            b.WriteString("### Constraints\n")
+            for _, it := range arr { b.WriteString("- "+fmt.Sprintf("%v", it)+"\n") }
+            b.WriteString("\n")
+        }
+        if adrs, ok := arch["adrs"].([]interface{}); ok {
+            b.WriteString("### ADRs\n")
+            for _, it := range adrs { b.WriteString("- "+fmt.Sprintf("%v", it)+"\n") }
+            b.WriteString("\n")
+        }
+    }
+
+    // Tooling
+    if tooling, ok := data["tooling"].(map[string]interface{}); ok {
+        b.WriteString("## Tooling\n\n")
+        if v, ok := tooling["primary_language"].(string); ok && v != "" {
+            b.WriteString("- Primary Language: "+v+"\n")
+        }
+        if arr, ok := tooling["secondary_languages"].([]interface{}); ok && len(arr) > 0 {
+            b.WriteString("- Secondary Languages:\n")
+            for _, it := range arr { b.WriteString("  - "+fmt.Sprintf("%v", it)+"\n") }
+        }
+        if arr, ok := tooling["frameworks"].([]interface{}); ok && len(arr) > 0 {
+            b.WriteString("- Frameworks:\n")
+            for _, it := range arr { b.WriteString("  - "+fmt.Sprintf("%v", it)+"\n") }
+        }
+        if cs, ok := tooling["coding_standards"].(map[string]interface{}); ok {
+            b.WriteString("- Coding Standards:\n")
+            if v, ok := cs["lint"].(string); ok { b.WriteString("  - Lint: "+v+"\n") }
+            if v, ok := cs["formatting"].(string); ok { b.WriteString("  - Formatting: "+v+"\n") }
+            if v, ok := cs["testing"].(string); ok { b.WriteString("  - Testing: "+v+"\n") }
+        }
+        b.WriteString("\n")
+    }
+
+    // Nodes
+    if nodes, ok := data["nodes"].([]interface{}); ok && len(nodes) > 0 {
+        b.WriteString("## Nodes\n\n")
+        for _, n := range nodes {
+            node, ok := n.(map[string]interface{})
+            if !ok { continue }
+            nid := fmt.Sprintf("%v", node["id"]) 
+            b.WriteString(fmt.Sprintf("### %s\n\n", nid))
+            if v := node["status"]; v != nil { b.WriteString(fmt.Sprintf("- Status: %v\n", v)) }
+            if v, ok := node["materialization"].(float64); ok { b.WriteString(fmt.Sprintf("- Materialization: %.2f\n", v)) }
+            if v, ok := node["description"].(string); ok && v != "" { b.WriteString("- Description: "+v+"\n") }
+            if v, ok := node["detailed_description"].(string); ok && v != "" { b.WriteString("\n"+v+"\n") }
+            if arr, ok := node["outputs"].([]interface{}); ok && len(arr) > 0 {
+                b.WriteString("- Outputs:\n")
+                for _, it := range arr { b.WriteString("  - "+fmt.Sprintf("%v", it)+"\n") }
+            }
+            if arr, ok := node["subtasks"].([]interface{}); ok && len(arr) > 0 {
+                b.WriteString("- Subtasks:\n")
+                for _, it := range arr {
+                    if m, ok := it.(map[string]interface{}); ok {
+                        desc := fmt.Sprintf("%v", m["description"]) 
+                        comp := fmt.Sprintf("%v", m["completed"]) 
+                        b.WriteString("  - "+desc+" (completed: "+comp+")\n")
+                    }
+                }
+            }
+            if arr, ok := node["acceptance_criteria"].([]interface{}); ok && len(arr) > 0 {
+                b.WriteString("- Acceptance Criteria:\n")
+                for _, it := range arr { b.WriteString("  - "+fmt.Sprintf("%v", it)+"\n") }
+            }
+            if v, ok := node["definition_of_done"].(string); ok && v != "" { b.WriteString("- Definition of Done: "+v+"\n") }
+            if arr, ok := node["required_knowledge"].([]interface{}); ok && len(arr) > 0 {
+                b.WriteString("- Required Knowledge:\n")
+                for _, it := range arr { b.WriteString("  - "+fmt.Sprintf("%v", it)+"\n") }
+            }
+            if arts, ok := node["artifacts"].(map[string]interface{}); ok {
+                b.WriteString("- Artifacts:\n")
+                if v, ok := arts["bpmn"].(string); ok && v != "" { b.WriteString("  - BPMN: "+v+"\n") }
+                if props, ok := arts["properties"].(map[string]interface{}); ok {
+                    b.WriteString("  - Properties:\n")
+                    for _, k := range []string{"invariants","states","rules","test_specs","state_properties","generators"} {
+                        if v, ok := props[k].(string); ok && v != "" { b.WriteString("    - "+strings.Title(strings.ReplaceAll(k, "_", " "))+": "+v+"\n") }
+                    }
+                }
+                if sch, ok := arts["schemas"].(map[string]interface{}); ok {
+                    b.WriteString("  - Schemas:\n")
+                    for _, k := range []string{"validation","transformations","contracts"} {
+                        if v, ok := sch[k].(string); ok && v != "" { b.WriteString("    - "+strings.Title(k)+": "+v+"\n") }
+                    }
+                }
+                if specs, ok := arts["specs"].(map[string]interface{}); ok {
+                    b.WriteString("  - Specs:\n")
+                    for _, k := range []string{"api","models","schemas"} {
+                        if v, ok := specs[k].(string); ok && v != "" { b.WriteString("    - "+strings.Title(k)+": "+v+"\n") }
+                    }
+                }
+                if v, ok := arts["spec"].(string); ok && v != "" { b.WriteString("  - Spec: "+v+"\n") }
+                if tests, ok := arts["tests"].(map[string]interface{}); ok {
+                    b.WriteString("  - Tests:\n")
+                    for _, k := range []string{"property","deterministic","fuzz","contract","unit","integration","e2e"} {
+                        if v, ok := tests[k].(string); ok && v != "" { b.WriteString("    - "+strings.ToUpper(k)+": "+v+"\n") }
+                    }
+                }
+            }
+            if arr, ok := node["downstream"].([]interface{}); ok && len(arr) > 0 {
+                b.WriteString("- Downstream:\n")
+                for _, it := range arr { b.WriteString("  - "+fmt.Sprintf("%v", it)+"\n") }
+            }
+            b.WriteString("\n")
+        }
+    }
+
+    return b.String()
 }
 
 func summaryMPC(filename string) error {

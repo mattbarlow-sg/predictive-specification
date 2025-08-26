@@ -1,0 +1,48 @@
+id: ADR-0003
+title: Select an event streaming platform
+status: proposed
+date: "2024-05-20"
+context:
+  problem: >-
+    We need a durable, scalable event streaming platform for microservices
+    communication and audit trails.
+  background: Currently relying on synchronous HTTP calls between services.
+  constraints:
+    - At-least-once delivery
+    - Horizontal scalability
+decisionDrivers:
+  - driver: Reliability
+    weight: 5
+    rationale: Ensure events are not lost
+  - driver: Operability
+    weight: 4
+consideredOptions:
+  - name: Apache Kafka
+    description: Distributed event streaming platform
+    pros: [Scalable, Mature ecosystem]
+    cons: [Operational complexity]
+    score: 85
+  - name: RabbitMQ
+    description: Message broker supporting multiple protocols
+    pros: [Simple to start]
+    cons: [Less suitable for high-throughput streaming]
+    score: 65
+decision:
+  chosenOption: Apache Kafka
+  rationale: Best fit for high-throughput, persistent event streams
+  implementation: Use managed service (e.g., MSK)
+validation:
+  criteria:
+    - Sustained throughput of 10k msgs/sec
+  metrics:
+    - metric: Consumer lag
+      target: < 2000
+consequences:
+  positive: [Scales with traffic]
+  negative: [Operational learning curve]
+aiMetadata:
+  tags: [events, streaming, kafka]
+  impactScores:
+    technical: 8
+    business: 7
+

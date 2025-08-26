@@ -1,0 +1,15 @@
+{
+  "id": "ADR-1",
+  "title": "Short",
+  "status": "done",
+  "date": "20240315",
+  "context": {
+    "background": "Missing problem and too-short title"
+  },
+  "consideredOptions": [
+    {"name": "OnlyOne", "description": "Providing just one option triggers minItems violation"}
+  ],
+  "decision": {"rationale": "Missing chosenOption"},
+  "consequences": {"positive": []}
+}
+

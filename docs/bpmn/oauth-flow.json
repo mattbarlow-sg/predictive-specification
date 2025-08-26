@@ -1,0 +1,26 @@
+{
+  "$schema": "./../../schemas/bpmn-combined.json",
+  "process": {
+    "id": "oauth_flow",
+    "name": "OAuth Authorization Flow",
+    "elements": {
+      "events": [
+        { "id": "start_oauth", "name": "Start", "type": "startEvent" },
+        { "id": "end_oauth", "name": "Authorized", "type": "endEvent" }
+      ],
+      "activities": [
+        { "id": "act_redirect", "name": "Redirect To Provider", "type": "sendTask" },
+        { "id": "act_callback", "name": "Receive Callback", "type": "receiveTask" },
+        { "id": "act_exchange", "name": "Exchange Token", "type": "serviceTask" }
+      ],
+      "gateways": [],
+      "sequenceFlows": [
+        { "id": "o1", "sourceRef": "start_oauth", "targetRef": "act_redirect" },
+        { "id": "o2", "sourceRef": "act_redirect", "targetRef": "act_callback" },
+        { "id": "o3", "sourceRef": "act_callback", "targetRef": "act_exchange" },
+        { "id": "o4", "sourceRef": "act_exchange", "targetRef": "end_oauth" }
+      ]
+    }
+  }
+}
+

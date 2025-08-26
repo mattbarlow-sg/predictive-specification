@@ -1,0 +1,19 @@
+{
+  "id": "ADR-0002",
+  "title": "Adopt feature flags for rollout",
+  "status": "proposed",
+  "date": "2024-04-10",
+  "context": {
+    "problem": "We need a way to safely roll out features to subsets of users and quickly disable if issues occur.",
+    "background": "Current deployments are all-or-nothing with manual toggles."
+  },
+  "decision": {
+    "chosenOption": "Use a feature flag library",
+    "rationale": "Enables safe, incremental rollouts"
+  },
+  "consequences": {
+    "positive": ["Controlled rollouts"],
+    "negative": ["Slight runtime overhead"]
+  }
+}
+

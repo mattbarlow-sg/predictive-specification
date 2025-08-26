@@ -1,25 +1,22 @@
 ---
 description: Guide the user through an interactive workshop for creating BPMN context.
-allowed-tools: Bash(date:*),Bash(git:*),Bash(ls:*),Bash(head:*),Bash(echo:*),Bash(./workflows:*),Bash(grep:*)
+allowed-tools: Bash(date:*),Bash(git:*),Bash(ls:*),Bash(head:*),Bash(echo:*),Bash(spec-maker:*),Bash(grep:*)
 ---
 
 # Context
-- View available schemas: `./workflows list | grep bpmn`
 - Schemas are located in `ls ./schemas/ |grep bpmn`
-- bpmn related commands are `./workflows bpmn -h`
+- bpmn related commands are `spec-maker bpmn -h`
 - `CURRENT_IMPLEMENTATION_ID` is `echo $CURRENT_IMPLEMENTATION_ID` as set in the `.envrc` file.
 - If `echo ${CURRENT_IMPLEMENTATION_ID}` is not set, then set it.
 - Read the `docs/bpmn-concepts.md` document.
-- Run discovery on the plan: !`./workflows mpc discover --next-only ai/${CURRENT_IMPLEMENTATION_ID}/plan.yaml` `./workflows mpc discover --next-only ai/${CURRENT_IMPLEMENTATION_ID}/plan.yaml`
+- Read the plan: `ai/${CURRENT_IMPLEMENTATION_ID}/plan.yaml`
 
 # Instructions
-- You will not create or edit files directly.
 - This work session is NOT about completing work in the plan. This is an interactive workshop to provide the data necessary for BPMN generation.
 - Help the user design BPMN 2.0 workflows through an interactive process for a given node.
 **IMPORTANT**: This is an interactive process. You MUST ask questions and get your input before generating any BPMN.
 
 ## Phase 1: Process Discovery
-
 1. **Understand the Process Context**
    - **ALWAYS ASK QUESTIONS FIRST** before generating BPMN, even if context seems clear:
      - What is the business process you want to automate?
@@ -50,7 +47,6 @@ allowed-tools: Bash(date:*),Bash(git:*),Bash(ls:*),Bash(head:*),Bash(echo:*),Bas
      - Decision: Conditional branching based on business rules
 
 ## Phase 2: Process Design
-
 1. **Map Process Steps**
    - For each step in the process:
      - Type of element (event, task, gateway)
@@ -75,7 +71,6 @@ allowed-tools: Bash(date:*),Bash(git:*),Bash(ls:*),Bash(head:*),Bash(echo:*),Bas
      - Performance requirements
 
 ## Phase 3: Review Workflows
-
 1. **Identify Review Points**
    - Determine where reviews are needed:
      - High-risk decisions
@@ -91,10 +86,63 @@ allowed-tools: Bash(date:*),Bash(git:*),Bash(ls:*),Bash(head:*),Bash(echo:*),Bas
      - Peer Review: Similar agents review each other
      - Hierarchical: Escalation through levels
 
-Invoke the @bpmn-generator subagent with the provided and generated context.
+## Phase 4: Generate BPMN
+1. **Create Process Structure**
+   ```bash
+   # Create directory if needed
+   mkdir -p ai/${CURRENT_IMPLEMENTATION_ID}/bpmn
+   
+   # Generate the BPMN process JSON
+   # Structure according to schema in schemas/bpmn-*.json
+   ```
+   
+2. **Validate Process**
+   ```bash
+   # Validate the process structure
+   spec-maker bpmn validate ai/${CURRENT_IMPLEMENTATION_ID}/bpmn/<process-name>.json
+   
+   # Fix any validation errors
+   ```
+   
+3. **Analyze Complexity**
+   ```bash
+   # Analyze for potential issues
+   spec-maker bpmn analyze ai/${CURRENT_IMPLEMENTATION_ID}/bpmn/<process-name>.json
+   
+   # Review metrics and optimize
+   ```
+
+## Phase 5: Documentation
+1. **Generate Visualizations**
+   ```bash
+   
+   # Generate visual representation
+   spec-maker bpmn render -format mermaid ai/${CURRENT_IMPLEMENTATION_ID}/bpmn/<process-name>.json
+   ```
+   
+2. **Create Documentation**
+   - Use the `spec-maker bpmn render` commands to generate documentation.
+   - Generate comprehensive documentation in `ai/${CURRENT_IMPLEMENTATION_ID}/bpmn/`
+   - Include process overview, steps, decision logic
+   - Document assumptions and constraints
+
+## Phase 3: Update Plan
+- Add the BPMN artifact to `ai/${CURRENT_IMPLEMENTATION_ID}/plan.yaml` as specified in `schemas/mpc-enriched.json`.
+
+# Deliverables Checklist
+- ✓ **Process file**: `ai/${CURRENT_IMPLEMENTATION_ID}/bpmn/<process-name>.json` 
+- ✓ **Validation**: Must pass `spec-maker bpmn validate`
+- ✓ **Analysis**: Review from `spec-maker bpmn analyze`
+- ✓ **Documentation**: `ai/${CURRENT_IMPLEMENTATION_ID}/bpmn/<process-name>.md`
+- ✓ **README**: Updated `ai/${CURRENT_IMPLEMENTATION_ID}/bpmn/README.md` with process listing
 
 # Notes
 - Interactive process guides users through all required fields
 - Validates structure and logic at each step
 - Can suggest optimizations based on analysis
 - Flexible enough to handle simple to complex processes
+- The command uses the CLI tool BPMN validation and rendering
+- Validates structure and logic at each step
+- Generates both JSON definitions and visual documentation
+- Can suggest optimizations based on analysis
+- Provides metrics and performance insights

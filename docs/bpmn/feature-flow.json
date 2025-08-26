@@ -1,0 +1,24 @@
+{
+  "$schema": "./../../schemas/bpmn-combined.json",
+  "process": {
+    "id": "feature_flow",
+    "name": "Feature Engineering Flow",
+    "elements": {
+      "events": [
+        { "id": "start_feat", "name": "Start", "type": "startEvent" },
+        { "id": "end_feat", "name": "Features Ready", "type": "endEvent" }
+      ],
+      "activities": [
+        { "id": "act_generate", "name": "Generate Features", "type": "scriptTask", "script": { "language": "python", "body": "build_features(df)" } },
+        { "id": "act_validate", "name": "Validate Features", "type": "businessRuleTask" }
+      ],
+      "gateways": [],
+      "sequenceFlows": [
+        { "id": "f1", "sourceRef": "start_feat", "targetRef": "act_generate" },
+        { "id": "f2", "sourceRef": "act_generate", "targetRef": "act_validate" },
+        { "id": "f3", "sourceRef": "act_validate", "targetRef": "end_feat" }
+      ]
+    }
+  }
+}
+

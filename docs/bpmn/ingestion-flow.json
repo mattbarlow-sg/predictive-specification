@@ -1,0 +1,26 @@
+{
+  "$schema": "./../../schemas/bpmn-combined.json",
+  "process": {
+    "id": "ingestion_flow",
+    "name": "Data Ingestion Flow",
+    "elements": {
+      "events": [
+        { "id": "start_ing", "name": "Start", "type": "startEvent" },
+        { "id": "end_ing", "name": "Done", "type": "endEvent" }
+      ],
+      "activities": [
+        { "id": "act_fetch", "name": "Fetch Sources", "type": "serviceTask" },
+        { "id": "act_normalize", "name": "Normalize Records", "type": "scriptTask", "script": { "language": "python", "body": "normalize(records)" } },
+        { "id": "act_store", "name": "Store Data", "type": "serviceTask" }
+      ],
+      "gateways": [],
+      "sequenceFlows": [
+        { "id": "i1", "sourceRef": "start_ing", "targetRef": "act_fetch" },
+        { "id": "i2", "sourceRef": "act_fetch", "targetRef": "act_normalize" },
+        { "id": "i3", "sourceRef": "act_normalize", "targetRef": "act_store" },
+        { "id": "i4", "sourceRef": "act_store", "targetRef": "end_ing" }
+      ]
+    }
+  }
+}
+

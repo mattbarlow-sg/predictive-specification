@@ -1,0 +1,25 @@
+{
+  "$schema": "./../../schemas/bpmn-combined.json",
+  "process": {
+    "id": "product_flow",
+    "name": "Product Creation Flow",
+    "isExecutable": true,
+    "elements": {
+      "events": [
+        { "id": "start_1", "name": "Start", "type": "startEvent" },
+        { "id": "end_1", "name": "Launched", "type": "endEvent" }
+      ],
+      "activities": [
+        { "id": "act_design", "name": "Design Product", "type": "userTask" },
+        { "id": "act_build", "name": "Develop Product", "type": "serviceTask" }
+      ],
+      "gateways": [],
+      "sequenceFlows": [
+        { "id": "flow_1", "sourceRef": "start_1", "targetRef": "act_design" },
+        { "id": "flow_2", "sourceRef": "act_design", "targetRef": "act_build" },
+        { "id": "flow_3", "sourceRef": "act_build", "targetRef": "end_1" }
+      ]
+    }
+  }
+}
+

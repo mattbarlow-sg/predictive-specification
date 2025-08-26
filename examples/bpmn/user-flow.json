@@ -1,0 +1,24 @@
+{
+  "$schema": "./../../schemas/bpmn-combined.json",
+  "process": {
+    "id": "user_flow",
+    "name": "User Registration Flow",
+    "elements": {
+      "events": [
+        { "id": "start_user", "name": "Start", "type": "startEvent" },
+        { "id": "end_user", "name": "Registered", "type": "endEvent" }
+      ],
+      "activities": [
+        { "id": "act_register", "name": "Register", "type": "userTask" },
+        { "id": "act_verify", "name": "Verify Email", "type": "serviceTask" }
+      ],
+      "gateways": [],
+      "sequenceFlows": [
+        { "id": "u1", "sourceRef": "start_user", "targetRef": "act_register" },
+        { "id": "u2", "sourceRef": "act_register", "targetRef": "act_verify" },
+        { "id": "u3", "sourceRef": "act_verify", "targetRef": "end_user" }
+      ]
+    }
+  }
+}
+

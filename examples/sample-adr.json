@@ -1,0 +1,68 @@
+{
+  "id": "ADR-0001",
+  "title": "Use PostgreSQL for transactional database",
+  "status": "accepted",
+  "date": "2024-03-15",
+  "context": {
+    "problem": "We need a scalable and reliable transactional database to support growing workloads and ensure data integrity.",
+    "background": "We have outgrown SQLite and need features like replication, strong consistency, and extensions.",
+    "constraints": ["Must support ACID transactions", "Prefer open-source", "Cloud managed offering available"],
+    "assumptions": ["Team can learn new tooling", "Budget allows managed service"]
+  },
+  "decisionDrivers": [
+    {"driver": "Scalability", "weight": 5, "rationale": "Handle growth"},
+    {"driver": "Reliability", "weight": 5, "rationale": "Data integrity and availability"},
+    {"driver": "Ecosystem", "weight": 3}
+  ],
+  "consideredOptions": [
+    {
+      "name": "PostgreSQL",
+      "description": "Advanced open-source relational database with rich feature set.",
+      "pros": ["ACID compliance", "Extensible (PostGIS, etc.)", "Active community"],
+      "cons": ["Operational complexity without managed service"],
+      "score": 85
+    },
+    {
+      "name": "MySQL",
+      "description": "Popular open-source relational database.",
+      "pros": ["Widespread adoption", "Good tooling"],
+      "cons": ["Feature set less rich for our needs"],
+      "score": 70
+    }
+  ],
+  "decision": {
+    "chosenOption": "PostgreSQL",
+    "rationale": "Best balance of features, reliability, and ecosystem for our transactional needs.",
+    "implementation": "Use AWS RDS for PostgreSQL with multi-AZ deployment and automated backups."
+  },
+  "validation": {
+    "criteria": ["Zero data loss in failover", "Throughput meets peak traffic"],
+    "metrics": [
+      {"metric": "p95 latency", "target": "< 100ms", "timeframe": "after 30 days"},
+      {"metric": "availability", "target": ">= 99.9%"}
+    ]
+  },
+  "consequences": {
+    "positive": ["Improved reliability", "Rich SQL and extensions"],
+    "negative": ["Higher operational cost"],
+    "neutral": ["Requires migration planning"]
+  },
+  "compliance": {
+    "standards": ["PCI DSS"],
+    "regulations": ["GDPR"]
+  },
+  "notes": "Consider connection pooling with pgbouncer.",
+  "aiMetadata": {
+    "tags": ["database", "postgresql", "backend"],
+    "impactScores": {"technical": 8, "business": 6, "risk": 3},
+    "dependencies": [{"adrId": "ADR-0002", "relationship": "relates-to"}],
+    "estimatedCost": {"development": "medium", "maintenance": "small"},
+    "keywords": ["postgres", "rds", "sql"]
+  },
+  "links": [
+    {"title": "PostgreSQL Documentation", "url": "https://www.postgresql.org/docs/", "type": "documentation"},
+    {"title": "AWS RDS for PostgreSQL", "url": "https://aws.amazon.com/rds/postgresql/", "type": "tool"}
+  ],
+  "workSessionId": "1234-database-selection-session"
+}
+

@@ -1,0 +1,35 @@
+{
+  "$schema": "./../../schemas/bpmn-combined.json",
+  "process": {
+    "id": "ml_pipeline_flow",
+    "name": "ML Pipeline Flow",
+    "elements": {
+      "events": [
+        { "id": "start_ml", "name": "Start", "type": "startEvent" },
+        { "id": "end_ml_ok", "name": "Deployed", "type": "endEvent" },
+        { "id": "end_ml_iter", "name": "Reiterate", "type": "endEvent" }
+      ],
+      "activities": [
+        { "id": "act_ingest", "name": "Ingest Data", "type": "serviceTask" },
+        { "id": "act_train", "name": "Train Model", "type": "serviceTask" },
+        { "id": "act_eval", "name": "Evaluate Model", "type": "businessRuleTask" },
+        { "id": "act_deploy", "name": "Deploy Model", "type": "serviceTask" },
+        { "id": "act_review", "name": "Manual Review", "type": "manualTask" }
+      ],
+      "gateways": [
+        { "id": "gw_quality", "name": "Meets Quality?", "type": "exclusiveGateway", "gatewayDirection": "diverging" }
+      ],
+      "sequenceFlows": [
+        { "id": "m1", "sourceRef": "start_ml", "targetRef": "act_ingest" },
+        { "id": "m2", "sourceRef": "act_ingest", "targetRef": "act_train" },
+        { "id": "m3", "sourceRef": "act_train", "targetRef": "act_eval" },
+        { "id": "m4", "sourceRef": "act_eval", "targetRef": "gw_quality" },
+        { "id": "m5", "name": "Yes", "sourceRef": "gw_quality", "targetRef": "act_deploy", "conditionExpression": { "language": "jexl", "body": "metrics.accuracy >= 0.9" } },
+        { "id": "m6", "name": "No", "sourceRef": "gw_quality", "targetRef": "act_review", "conditionExpression": { "language": "jexl", "body": "metrics.accuracy < 0.9" } },
+        { "id": "m7", "sourceRef": "act_deploy", "targetRef": "end_ml_ok" },
+        { "id": "m8", "sourceRef": "act_review", "targetRef": "end_ml_iter" }
+      ]
+    }
+  }
+}
+

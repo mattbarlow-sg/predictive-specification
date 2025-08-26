@@ -1,0 +1,26 @@
+{
+  "$schema": "./../../schemas/bpmn-combined.json",
+  "process": {
+    "id": "data_flow",
+    "name": "ETL Data Flow",
+    "elements": {
+      "events": [
+        { "id": "start_data", "name": "Start", "type": "startEvent" },
+        { "id": "end_data", "name": "Done", "type": "endEvent" }
+      ],
+      "activities": [
+        { "id": "act_extract", "name": "Extract", "type": "serviceTask" },
+        { "id": "act_transform", "name": "Transform", "type": "scriptTask", "script": { "language": "python", "body": "transform(records)" } },
+        { "id": "act_load", "name": "Load", "type": "serviceTask" }
+      ],
+      "gateways": [],
+      "sequenceFlows": [
+        { "id": "d1", "sourceRef": "start_data", "targetRef": "act_extract" },
+        { "id": "d2", "sourceRef": "act_extract", "targetRef": "act_transform" },
+        { "id": "d3", "sourceRef": "act_transform", "targetRef": "act_load" },
+        { "id": "d4", "sourceRef": "act_load", "targetRef": "end_data" }
+      ]
+    }
+  }
+}
+

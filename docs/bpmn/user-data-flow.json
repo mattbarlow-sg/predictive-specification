@@ -1,0 +1,24 @@
+{
+  "$schema": "./../../schemas/bpmn-combined.json",
+  "process": {
+    "id": "user_data_flow",
+    "name": "User Data Modeling Flow",
+    "elements": {
+      "events": [
+        { "id": "start_ud", "name": "Start", "type": "startEvent" },
+        { "id": "end_ud", "name": "Done", "type": "endEvent" }
+      ],
+      "activities": [
+        { "id": "act_define", "name": "Define Schema", "type": "userTask" },
+        { "id": "act_create", "name": "Create Tables", "type": "serviceTask" }
+      ],
+      "gateways": [],
+      "sequenceFlows": [
+        { "id": "ud1", "sourceRef": "start_ud", "targetRef": "act_define" },
+        { "id": "ud2", "sourceRef": "act_define", "targetRef": "act_create" },
+        { "id": "ud3", "sourceRef": "act_create", "targetRef": "end_ud" }
+      ]
+    }
+  }
+}
+

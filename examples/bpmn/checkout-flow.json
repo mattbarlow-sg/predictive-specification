@@ -1,0 +1,33 @@
+{
+  "$schema": "./../../schemas/bpmn-combined.json",
+  "process": {
+    "id": "checkout_flow",
+    "name": "Checkout Flow",
+    "elements": {
+      "events": [
+        { "id": "start_checkout", "name": "Start", "type": "startEvent" },
+        { "id": "end_success", "name": "Completed", "type": "endEvent" },
+        { "id": "end_fail", "name": "Failed", "type": "endEvent" }
+      ],
+      "activities": [
+        { "id": "act_cart", "name": "Add To Cart", "type": "userTask" },
+        { "id": "act_pay", "name": "Process Payment", "type": "serviceTask" },
+        { "id": "act_receipt", "name": "Send Receipt", "type": "scriptTask", "script": { "language": "javascript", "body": "sendEmail(receipt)" } },
+        { "id": "act_error", "name": "Show Error", "type": "userTask" }
+      ],
+      "gateways": [
+        { "id": "gw_payment", "name": "Payment Result", "type": "exclusiveGateway", "gatewayDirection": "diverging" }
+      ],
+      "sequenceFlows": [
+        { "id": "c1", "sourceRef": "start_checkout", "targetRef": "act_cart" },
+        { "id": "c2", "sourceRef": "act_cart", "targetRef": "act_pay" },
+        { "id": "c3", "sourceRef": "act_pay", "targetRef": "gw_payment" },
+        { "id": "c4", "name": "Approved", "sourceRef": "gw_payment", "targetRef": "act_receipt", "conditionExpression": { "language": "jexl", "body": "status == 'approved'" } },
+        { "id": "c5", "name": "Declined", "sourceRef": "gw_payment", "targetRef": "act_error", "conditionExpression": { "language": "jexl", "body": "status != 'approved'" } },
+        { "id": "c6", "sourceRef": "act_receipt", "targetRef": "end_success" },
+        { "id": "c7", "sourceRef": "act_error", "targetRef": "end_fail" }
+      ]
+    }
+  }
+}
+
