@@ -1,4 +1,4 @@
-package main
+package mpc
 
 import (
 	"encoding/json"
@@ -84,7 +84,9 @@ var generateCmd = &cobra.Command{
 	},
 }
 
-func main() {
+// Execute runs the MPC command with the given arguments
+func Execute(args []string) error {
+	// Add commands
 	rootCmd.AddCommand(validateCmd)
 	rootCmd.AddCommand(renderCmd)
 	rootCmd.AddCommand(summaryCmd)
@@ -92,9 +94,11 @@ func main() {
 	rootCmd.AddCommand(nodeCmd)
 	rootCmd.AddCommand(generateCmd)
 
-	if err := rootCmd.Execute(); err != nil {
-		os.Exit(1)
-	}
+	// Set args
+	rootCmd.SetArgs(args)
+
+	// Execute
+	return rootCmd.Execute()
 }
 
 func loadMPCFile(filename string) (map[string]interface{}, error) {

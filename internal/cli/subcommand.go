@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"sort"
 
-	"github.com/operator/specification-agent/internal/errors"
+	"github.com/mattbarlow-sg/spec-maker/internal/errors"
 )
 
 // SubcommandHandler manages subcommands for a parent command

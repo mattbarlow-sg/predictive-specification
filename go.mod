@@ -1,4 +1,4 @@
-module github.com/operator/specification-agent
+module github.com/mattbarlow-sg/spec-maker
 
 go 1.21
 

@@ -3,13 +3,13 @@ package main
 import (
 	"fmt"
 	"os"
-	"os/exec"
-	"path/filepath"
+
+	"github.com/mattbarlow-sg/spec-maker/cmd/mpc"
 )
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Println("Usage: specification-agent <command> [arguments]")
+		fmt.Println("Usage: spec-maker <command> [arguments]")
 		fmt.Println("\nAvailable commands:")
 		fmt.Println("  mpc     MPC (Model Predictive Control) validation and management")
 		os.Exit(1)
@@ -17,13 +17,9 @@ func main() {
 
 	switch os.Args[1] {
 	case "mpc":
-		// Build and run the mpc command
-		mpcPath := filepath.Join("cmd", "mpc")
-		cmd := exec.Command("go", append([]string{"run", mpcPath}, os.Args[2:]...)...)
-		cmd.Stdout = os.Stdout
-		cmd.Stderr = os.Stderr
-		cmd.Stdin = os.Stdin
-		if err := cmd.Run(); err != nil {
+		// Directly run the mpc command
+		if err := mpc.Execute(os.Args[2:]); err != nil {
+			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}
 	default:

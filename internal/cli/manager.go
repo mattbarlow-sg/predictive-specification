@@ -7,7 +7,7 @@ import (
 	"sort"
 	"text/tabwriter"
 
-	"github.com/operator/specification-agent/internal/errors"
+	"github.com/mattbarlow-sg/spec-maker/internal/errors"
 )
 
 // Manager manages the registration and execution of commands

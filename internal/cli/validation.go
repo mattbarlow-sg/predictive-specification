@@ -3,8 +3,8 @@ package cli
 import (
 	"fmt"
 
-	"github.com/operator/specification-agent/internal/errors"
-	"github.com/operator/specification-agent/internal/validation"
+	"github.com/mattbarlow-sg/spec-maker/internal/errors"
+	"github.com/mattbarlow-sg/spec-maker/internal/validation"
 )
 
 // ValidationChain provides a fluent interface for chaining validations
