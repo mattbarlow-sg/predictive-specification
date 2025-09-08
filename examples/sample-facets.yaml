@@ -1,0 +1,31 @@
+project: acme-task-manager
+status: mvp
+description: Minimal example of a Project Facets catalog.
+tags: [tasks, demo]
+facets:
+  domain_intent:
+    state: wip
+    notes: Clarify core problem statement and non-goals.
+  data_semantics:
+    state: wip
+  types_contracts:
+    state: wip
+  core_logic:
+    state: wip
+  interfaces_surfaces:
+    state: wip
+  experience_ui:
+    state: wip
+  integration_orchestration:
+    state: planned
+  quality_evidence:
+    state: wip
+  reliability_performance:
+    state: planned
+  security_safety:
+    state: planned
+  delivery_environments:
+    state: wip
+  observability_ops:
+    state: planned
+

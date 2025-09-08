@@ -6,6 +6,7 @@ import (
 
     "github.com/mattbarlow-sg/spec-maker/cmd/adr"
     "github.com/mattbarlow-sg/spec-maker/cmd/bpmn"
+    "github.com/mattbarlow-sg/spec-maker/cmd/facets"
     "github.com/mattbarlow-sg/spec-maker/cmd/mpc"
 )
 
@@ -16,6 +17,7 @@ func main() {
         fmt.Println("  adr     ADR (Architecture Decision Records) validation and rendering")
         fmt.Println("  bpmn    BPMN process validation and rendering")
         fmt.Println("  mpc     MPC (Model Predictive Control) validation and management")
+        fmt.Println("  facets  Facets catalog validation, rendering, and generation")
         os.Exit(1)
     }
 
@@ -38,6 +40,12 @@ func main() {
             fmt.Fprintln(os.Stderr, err)
             os.Exit(1)
 		}
+    case "facets":
+        // Run the facets command
+        if err := facets.Execute(os.Args[2:]); err != nil {
+            fmt.Fprintln(os.Stderr, err)
+            os.Exit(1)
+        }
 	default:
 		fmt.Fprintf(os.Stderr, "Unknown command: %s\n", os.Args[1])
 		os.Exit(1)

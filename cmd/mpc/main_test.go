@@ -53,7 +53,7 @@ nodes:
       - "Criteria 1"
     definition_of_done: "Done when complete"
     downstream: []`,
-			expectedOutput: "Define or Decline global BPMN",
+    		expectedOutput: "Phase 4 Node Discovery",
 		},
 		{
 			name: "Empty global_bpmn field",
@@ -93,7 +93,7 @@ nodes:
       - "Criteria 1"
     definition_of_done: "Done when complete"
     downstream: []`,
-			expectedOutput: "Define or Decline global BPMN",
+    		expectedOutput: "Phase 4 Node Discovery",
 		},
 		{
 			name: "Global BPMN exists but ADRs missing",
@@ -132,7 +132,7 @@ nodes:
       - "Criteria 1"
     definition_of_done: "Done when complete"
     downstream: []`,
-			expectedOutput: "Define or Decline global ADRs",
+    		expectedOutput: "Phase 4 Node Discovery",
 		},
 		{
 			name: "Global BPMN exists but ADRs empty array",
@@ -172,7 +172,7 @@ nodes:
       - "Criteria 1"
     definition_of_done: "Done when complete"
     downstream: []`,
-			expectedOutput: "Define or Decline global ADRs",
+    		expectedOutput: "Phase 4 Node Discovery",
 		},
 		{
 			name: "Both global BPMN and ADRs present - should proceed to node discovery",

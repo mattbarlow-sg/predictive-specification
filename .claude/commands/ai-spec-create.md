@@ -1,6 +1,6 @@
 ---
 description: Guide the user through an interactive workshop for creating BPMN context.
-allowed-tools: Bash(date:*),Bash(git:*),Bash(ls:*),Bash(head:*),Bash(echo:*),Bash(./workflows:*),Bash(grep:*)
+allowed-tools: Bash(date:*),Bash(git:*),Bash(ls:*),Bash(head:*),Bash(echo:*),Bash(spec-maker:*),Bash(grep:*)
 ---
 
 # Context
@@ -12,8 +12,8 @@ allowed-tools: Bash(date:*),Bash(git:*),Bash(ls:*),Bash(head:*),Bash(echo:*),Bas
 - Work Session Directory is `ai/<CURRENT_IMPLEMENTATION_ID>`.
 
 ## Current State
-- Run `./workflows mpc summary ./ai/<CURRENT_IMPLEMENTATION_ID>/plan.yaml` to gain context about the overall work session.
-- To view details about a particular node, run ` ./workflows mpc node ./ai/<CURRENT_IMPLEMENTATION_ID>/plan.yaml <NODE_ID>`.
+- Run `spec-maker mpc summary ./ai/<CURRENT_IMPLEMENTATION_ID>/plan.yaml` to gain context about the overall work session.
+- To view details about a particular node, run ` spec-maker mpc node ./ai/<CURRENT_IMPLEMENTATION_ID>/plan.yaml <NODE_ID>`.
 
 # Instructions
 - This work session is NOT about completing work in the plan. This is an interactive workshop.
@@ -255,3 +255,222 @@ const LoginRequestSchema = z.object({
 - Ensures specifications match your exact requirements
 - Creates implementation-ready contracts and documentation
 - Nothing is assumed - everything is confirmed with you
+
+# Instructions
+* This is an **interactive workshop** to produce a precise but practical, Go-oriented specification and matching test scaffolds.
+* **IMPORTANT**: You MUST ask questions and obtain answers before generating any files.
+* Default to the **Lite** level: structured SPEC.md + acceptance criteria + examples + invariants + property/fuzz test stubs. Do **not** implement the feature.
+
+## Phase 1: Requirements Discovery (ASK FIRST)
+
+1. **Process & Scope**
+   * What is the feature’s name and one-sentence problem statement?
+   * Goals and non-goals?
+   * Stakeholders and primary consumers (package vs external API)?
+
+2. **Contract Surface**
+   * Desired public Go API (functions, methods, types)?
+   * External interface (none / HTTP+OpenAPI / gRPC+Proto)?
+   * Backward-compat/versioning requirements?
+
+3. **Behavior & Semantics**
+   * Inputs/outputs & key types (validation rules, invariants)?
+   * Error taxonomy (sentinel errors, wrap policy, retry/idempotency)?
+   * Concurrency model (goroutines, channels, locking) and cancellation/timeout rules?
+
+4. **Quality Bar**
+   * Acceptance criteria (must-pass scenarios)?
+   * Performance envelope (latency/throughput/SLOs)?
+   * Observability contract (metrics, logs, traces)?
+
+5. **Edge Cases**
+   * Ordering, duplicates, partial failure, clock/time, crash/restart, resource limits.
+
+**MANDATORY**: Summarize your understanding back to the user, list assumptions, and ask for confirmation before generating artifacts.
+
+---
+
+## Phase 2: Template Selection (Confirm)
+
+* **Basic Lite**: sequential API + simple invariants.
+* **Lite + Concurrency**: same, but call out goroutine/ordering invariants and race-sensitive cases.
+  Choose based on answers; confirm with the user.
+
+---
+
+## Phase 3: Generate Spec & ADR (after confirmation)
+
+1. **Create directories**
+
+```bash
+mkdir -p docs/specs/<feature> internal/<feature>/testdata ai/${CURRENT_IMPLEMENTATION_ID}/specs
+```
+
+2. **Write SPEC.md (scaffold)**
+
+```bash
+cat > docs/specs/<feature>/SPEC.md <<'EOF'
+# <Feature> Specification
+
+## 1. Overview
+Problem, context, goals, non-goals, stakeholders.
+
+## 2. Vocabulary & Types
+Key terms; core Go types with constraints/invariants.
+
+## 3. Contract (API)
+### 3.1 Public Go API (signatures, context use, error semantics)
+### 3.2 External Interface (OpenAPI/Proto link if any)
+Versioning/compat rules.
+
+## 4. Behavior Model
+States and transitions (informal state machine), pre/postconditions.
+Examples (table format) + acceptance criteria.
+
+## 5. Invariants (Safety)
+- ...
+
+## 6. Liveness / Progress
+- ...
+
+## 7. Edge Cases
+Ordering, retries, idempotency, time, crash, limits.
+
+## 8. Observability Contract
+Metrics (names & types), logs (keys), traces (spans).
+
+## 9. Conformance Mapping
+Invariant/Test name table.
+
+## 10. Performance Envelope
+Targets & test profiles.
+EOF
+```
+
+3. **Write ADR.md (why this approach)**
+
+```bash
+cat > docs/specs/<feature>/ADR.md <<'EOF'
+# ADR: Specification approach for <Feature>
+
+- Decision: Adopt Lite Go-centric specification (SPEC.md + test scaffolds).
+- Alternatives considered: "Code first only", "Full model checking".
+- Consequences: Low overhead, concrete tests, clear invariants; spec drift mitigated via CI gates.
+EOF
+```
+
+---
+
+## Phase 4: Test Scaffolds (no implementation)
+
+> Create compiling test files that **call t.Skip** until filled, so `go test ./...` passes.
+
+```bash
+cat > internal/<feature>/doc.go <<'EOF'
+// Package <feature>.
+// Specification: see ../../docs/specs/<feature>/SPEC.md
+package feature
+EOF
+
+cat > internal/<feature>/feature_test.go <<'EOF'
+package feature_test
+
+import "testing"
+
+func Test_Acceptance_Smoke(t *testing.T) {
+	t.Skip("fill with acceptance scenario from SPEC.md")
+}
+func Test_Property_Idempotency(t *testing.T) {
+	t.Skip("define property based on invariants in SPEC.md")
+}
+EOF
+
+cat > internal/<feature>/fuzz_test.go <<'EOF'
+package feature
+
+import "testing"
+
+func Fuzz_Feature(f *testing.F) {
+	f.Skip("seed with valid inputs derived from SPEC.md constraints")
+}
+EOF
+```
+
+(If the package is public, use `pkg/<feature>/` instead of `internal/<feature>/`.)
+
+---
+
+## Phase 5: Optional API Contracts
+
+* If HTTP: create `docs/api/openapi.yaml` and reference it from SPEC.md.
+* If gRPC: create `docs/proto/<feature>.proto` and reference it.
+
+(Only scaffold; do not generate server/client code here.)
+
+---
+
+## Phase 6: Validation & Hygiene
+
+Run lightweight checks to ensure the scaffolds compile and the repo stays healthy (no feature implementation required):
+
+```bash
+go fmt ./...
+go vet ./...
+go test ./...    # should succeed with skips
+```
+
+---
+
+## Phase 7: Documentation & Traceability
+
+1. Append a **Traceability table** to `SPEC.md` mapping each invariant → test name.
+2. Create a local README:
+
+```bash
+cat > docs/specs/<feature>/README.md <<'EOF'
+# <Feature> Spec Artifacts
+- SPEC.md (canonical)
+- ADR.md
+- Test scaffolds: internal/<feature>/
+Update SPEC.md and un-skip tests as the feature is implemented.
+EOF
+```
+
+---
+
+## Phase 8: Plan Update
+
+* Add the spec artifact to `ai/${CURRENT_IMPLEMENTATION_ID}/plan.yaml` (follow your MPC schema if present, e.g., `schemas/mpc-enriched.json`).
+* Include fields: artifact path, owner, status (`draft`), and links to SPEC.md and test files.
+
+---
+
+## Phase 9: Review & Next Steps (Interactive)
+
+* Walk the user through SPEC.md sections, filling blanks.
+* Propose **two** risk-based test priorities (present both sides):
+
+  * **Minimal**: a small set of acceptance tests to unblock implementation quickly.
+  * **Robust**: add property/fuzz + race/stress for concurrency-sensitive paths.
+* On agreement, un-skip the agreed test set and commit.
+
+---
+
+# Deliverables Checklist
+
+* ✓ `docs/specs/<feature>/SPEC.md` (complete, confirmed)
+* ✓ `docs/specs/<feature>/ADR.md`
+* ✓ `docs/specs/<feature>/README.md`
+* ✓ `internal/<feature>/doc.go`
+* ✓ `internal/<feature>/feature_test.go` (acceptance & property stubs, skipped)
+* ✓ `internal/<feature>/fuzz_test.go` (skipped)
+* ✓ Plan updated: `ai/${CURRENT_IMPLEMENTATION_ID}/plan.yaml` entry added
+
+# Operational Notes
+
+* Always **confirm understanding** before writing files.
+* Keep everything **in-repo** next to code (doc-as-code).
+* Do not implement the feature; focus on **spec clarity** and **test oracles**.
+* Prefer `internal/<feature>` for non-public APIs; `pkg/<feature>` if exported.
+* When uncertain, bias toward adding examples and explicit error semantics.
+

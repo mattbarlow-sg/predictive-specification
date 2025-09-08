@@ -384,23 +384,8 @@ func summaryMPC(filename string) error {
 	return nil
 }
 
-func isArtifactDefined(artifact interface{}) bool {
-	if artifact == nil {
-		return false
-	}
-	
-	// Check if it's an empty string (considered defined)
-	if _, ok := artifact.(string); ok {
-		return true // Empty string is valid - means no artifact needed
-	}
-	
-	// Check if it's an object with properties
-	if obj, ok := artifact.(map[string]interface{}); ok {
-		return len(obj) >= 0 // Empty object is valid
-	}
-	
-	return false
-}
+// isArtifactDefined and getNextAction were used for artifact readiness
+// checks in discovery. Those checks have been removed to simplify the flow.
 
 func isEmptyArray(value interface{}) bool {
 	if arr, ok := value.([]interface{}); ok {
@@ -409,66 +394,16 @@ func isEmptyArray(value interface{}) bool {
 	return false
 }
 
-func getNextAction(node map[string]interface{}) string {
-	artifacts, hasArtifacts := node["artifacts"].(map[string]interface{})
-	
-	// If no artifacts property exists at all
-	if !hasArtifacts {
-		return "Define or Decline BPMN Artifact Generation"
-	}
-	
-	// Check BPMN artifact
-	bpmn, hasBpmn := artifacts["bpmn"]
-	if !hasBpmn || !isArtifactDefined(bpmn) {
-		return "Define or Decline BPMN Artifact Generation"
-	}
-	
-	// Check Schema artifacts
-	schemas, hasSchemas := artifacts["schemas"]
-	if !hasSchemas || !isArtifactDefined(schemas) {
-		return "Define or Decline Schema Artifact Generation"
-	}
-	
-	// Check Spec artifacts
-	specs, hasSpecs := artifacts["specs"] 
-	if !hasSpecs || !isArtifactDefined(specs) {
-		return "Define or Decline Spec Artifact Generation"
-	}
-	
-	// All artifacts are defined or empty
-	return "Ready To Implement"
-}
-
-type NodeStatus struct {
-	Node   map[string]interface{}
-	Action string
-}
+// getNextAction and NodeStatus removed from usage.
 
 func discoverMPC(filename string) error {
-	data, err := loadMPCFile(filename)
-	if err != nil {
-		return err
-	}
+    data, err := loadMPCFile(filename)
+    if err != nil {
+        return err
+    }
 
-	// Check for global BPMN
-	_, hasBpmn := data["global_bpmn"]
-	if !hasBpmn {
-		fmt.Println("This MPC file is missing the global BPMN configuration. If global BPMN is required, then generate it. Otherwise, set it to an empty string.")
-		return nil
-	}
-
-	// Check for global ADRs
-	architecture, hasArch := data["architecture"].(map[string]interface{})
-	if hasArch {
-		_, hasAdrs := architecture["adrs"]
-		if !hasAdrs {
-			fmt.Println("This MPC file is missing the global ADR array. If global ADR is required, then generate it. Otherwise, set it to an empty array.")
-			return nil
-		}
-	}
-
-	fmt.Println("Phase 4 Node Discovery - Artifact Readiness Check")
-	fmt.Println(strings.Repeat("=", 55))
+    fmt.Println("Phase 4 Node Discovery")
+    fmt.Println(strings.Repeat("=", 24))
 	
 	nodes, ok := data["nodes"].([]interface{})
 	if !ok {
@@ -476,79 +411,41 @@ func discoverMPC(filename string) error {
 		return nil
 	}
 	
-	var readyToImplement []NodeStatus
-	var needBpmn []NodeStatus
-	var needSchemas []NodeStatus
-	var needSpecs []NodeStatus
-	var blockedNodes []map[string]interface{}
-	completedCount := 0
+    var readyToImplement []map[string]interface{}
+    var blockedNodes []map[string]interface{}
+    completedCount := 0
 	
 	for _, n := range nodes {
 		if node, ok := n.(map[string]interface{}); ok {
 			status := strings.ToLower(fmt.Sprintf("%v", node["status"]))
 			switch status {
-			case "ready", "available", "specified":
-				action := getNextAction(node)
-				nodeStatus := NodeStatus{Node: node, Action: action}
-				
-				switch action {
-				case "Ready To Implement":
-					readyToImplement = append(readyToImplement, nodeStatus)
-				case "Define or Decline BPMN Artifact Generation":
-					needBpmn = append(needBpmn, nodeStatus)
-				case "Define or Decline Schema Artifact Generation":
-					needSchemas = append(needSchemas, nodeStatus)
-				case "Define or Decline Spec Artifact Generation":
-					needSpecs = append(needSpecs, nodeStatus)
-				}
-			case "blocked":
-				blockedNodes = append(blockedNodes, node)
-			case "completed":
-				completedCount++
-			}
-		}
-	}
-	
-	// Display results grouped by readiness status
-	if len(readyToImplement) > 0 {
-		fmt.Printf("\n🚀 Ready To Implement (%d):\n", len(readyToImplement))
-		for _, ns := range readyToImplement {
-			node := ns.Node
-			mat := 0.0
-			if m, ok := node["materialization"].(float64); ok {
-				mat = m
-			}
-			desc := fmt.Sprintf("%v", node["description"])
-			if len(desc) > 45 {
-				desc = desc[:45] + "..."
-			}
-			fmt.Printf("  ✅ %-25s (mat: %.1f) - %s\n", node["id"], mat, desc)
-		}
-	}
-	
-	if len(needBpmn) > 0 {
-		fmt.Printf("\n📋 Need BPMN Definition (%d):\n", len(needBpmn))
-		for _, ns := range needBpmn {
-			node := ns.Node
-			fmt.Printf("  🔄 %-25s - %s\n", node["id"], ns.Action)
-		}
-	}
-	
-	if len(needSchemas) > 0 {
-		fmt.Printf("\n📐 Need Schema Definition (%d):\n", len(needSchemas))
-		for _, ns := range needSchemas {
-			node := ns.Node
-			fmt.Printf("  🔄 %-25s - %s\n", node["id"], ns.Action)
-		}
-	}
-	
-	if len(needSpecs) > 0 {
-		fmt.Printf("\n📋 Need Spec Definition (%d):\n", len(needSpecs))
-		for _, ns := range needSpecs {
-			node := ns.Node
-			fmt.Printf("  🔄 %-25s - %s\n", node["id"], ns.Action)
-		}
-	}
+            case "ready", "available", "specified":
+                // Treat these nodes as directly ready to implement, without
+                // requiring artifact readiness checks.
+                readyToImplement = append(readyToImplement, node)
+            case "blocked":
+                blockedNodes = append(blockedNodes, node)
+            case "completed":
+                completedCount++
+            }
+        }
+    }
+    
+    // Display results grouped by readiness status
+    if len(readyToImplement) > 0 {
+        fmt.Printf("\n🚀 Ready To Implement (%d):\n", len(readyToImplement))
+        for _, node := range readyToImplement {
+            mat := 0.0
+            if m, ok := node["materialization"].(float64); ok {
+                mat = m
+            }
+            desc := fmt.Sprintf("%v", node["description"])
+            if len(desc) > 45 {
+                desc = desc[:45] + "..."
+            }
+            fmt.Printf("  ✅ %-25s (mat: %.1f) - %s\n", node["id"], mat, desc)
+        }
+    }
 	
 	if len(blockedNodes) > 0 {
 		fmt.Printf("\n🚫 Blocked Nodes (%d):\n", len(blockedNodes))
@@ -565,9 +462,9 @@ func discoverMPC(filename string) error {
 		fmt.Printf("\n✅ Completed: %d nodes\n", completedCount)
 	}
 	
-	if len(readyToImplement) == 0 && len(needBpmn) == 0 && len(needSchemas) == 0 && len(needSpecs) == 0 && len(blockedNodes) == 0 {
-		fmt.Println("\nNo discoverable nodes found. All nodes may be completed.")
-	}
+    if len(readyToImplement) == 0 && len(blockedNodes) == 0 {
+        fmt.Println("\nNo discoverable nodes found. All nodes may be completed.")
+    }
 	
 	return nil
 }
